@@ -1,0 +1,137 @@
+/* Run with node tests/check.cjs from the project root. No keys required. */
+const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const dir=path.resolve(__dirname,'..');
+const js=fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+const edge=fs.readFileSync(path.join(dir,'supabase/functions/ielts-card/index.js'),'utf8');
+const mem=()=>{const data=new Map();return {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};};
+function box(){
+ return {style:{removeProperty(){}},dataset:{},value:'',checked:false,hidden:false,innerText:'',textContent:'',children:[],open:false,
+ options:['noun','adjective','verb','phrase'].map(value=>({value})),
+ append(...items){this.children.push(...items);},add(item){this.append(item);},replaceChildren(...items){this.children=items;},
+ setAttribute(){},removeAttribute(){},querySelector(){return box();},querySelectorAll(){return [];},focus(){},select(){},scrollIntoView(){},
+ addEventListener(){},classList:{toggle(){},add(){},remove(){},contains(){return false;}}};
+}
+const mockClock={setTimeout(){return 1;},clearTimeout(){},setInterval(){},clearInterval(){}};
+function device(localStorage=mem()) {
+ const byId=new Map();
+ const doc={getElementById(id){if(!byId.has(id))byId.set(id,box());return byId.get(id);},
+  createElement:box,createElementNS:box,createDocumentFragment:box,createTextNode:t=>t,querySelectorAll(){return [];},
+  querySelector:s=>s==='dialog[open]'?null:box(),addEventListener(){},body:box()};
+ const ctx=vm.createContext({console,localStorage,sessionStorage:mem(),document:doc,Option:function(label,value){this.value=value;},
+  window:{addEventListener(){},scrollTo(){},crypto:require('node:crypto').webcrypto},navigator:{onLine:false},
+  URL,URLSearchParams,AbortController,fetch:stubRest,Response,assert,...mockClock});
+ vm.runInContext(js,ctx);
+ return expr=>vm.runInContext(expr,ctx);
+}
+let cloud=null, writes=0,forceRace=false;
+async function stubRest(url,opts) {
+ if(!opts.headers.Authorization)throw Error('Test expected access token');
+ if(url.includes('/rest/v1/ielts_library_v4?')) return Response.json(cloud?[cloud]:[]);
+ assert(url.includes('rpc/ielts_save_v4'));
+ const req=JSON.parse(opts.body);
+ if(forceRace){
+    forceRace=false;cloud.payload.words[1].meaning='Update during sync';cloud.payload.words[1].edited=Date.now();
+    cloud.revision++;return Response.json(0);
+ }
+ if((cloud?.revision||0)!==req.expected_revision)return Response.json(0);
+ cloud={revision:req.expected_revision+1,payload:req.document};writes++;
+ return Response.json(cloud.revision);
+}
+async function main(){
+ const A=device();
+ A('assert.equal(state.words.length,30);assert.ok(checkedData(state));assert.ok(checkedProject(PROJECT));');
+ const seed=A('JSON.stringify(seed)');
+ const saved=mem(), old=JSON.parse(seed).slice(1);
+ old[0].meaning='Edited';old.push({...old[0],id:'u-abc',word:'Legacy'});
+ saved.setItem('ieltsbytoan-vocabulary-v1.1',JSON.stringify({words:old,progress:{'0-1':{last:2,reviews:3,due:1800000000000,interval:3}}}));
+ const M=device(saved);
+ M('assert.equal(state.words.length,30);assert.ok(state.removed["0-0"]);assert.equal(state.words[0].meaning,"Edited");assert.equal(state.progress["0-1"].due,1800000000000);assert.equal(state.words.at(-1).word,"Legacy");assert.equal(mergeStates(state,initial()).words.length,30);assert.equal(plansFor(state.words[0])[2].reviews,4);');
+ console.log('OK v1.1 migration, deleted words, due date, initial content');
+ A('const t=1799999977000, first=FSRS.choices(null,t,.9);assert.equal(first.map(p=>p.delay).join(","),"60000,330000,600000,691200000");assert.equal(first[2].stability,2.3065);assert.equal(first[2].stage,"learning");assert.equal(first[3].stage,"review");assert(Math.abs(FSRS.memory(2.3065,2.3065)-.9)<1e-9);');
+ A('const graduate=FSRS.choices(first[2],t+600000,.9)[2];assert.equal(graduate.stage,"review");assert(graduate.interval>=2);const later=FSRS.choices(graduate,graduate.due,.90);assert(later[1].interval<later[2].interval);assert(later[2].interval<later[3].interval);assert.equal(later[0].stage,"relearning");assert.equal(later[0].lapses,1);assert.equal(later[0].delay,600000);assert(FSRS.interval(65,.95)<FSRS.interval(65,.9));');
+ A('let prev=null;for(let i=0;i<2000;i++){const p=FSRS.choices(prev,prev?.due||t,.9)[i%4];assert.ok(Number.isFinite(p.stability)&&p.stability>0&&p.difficulty>=1&&p.difficulty<=10&&p.due>p.lastReview);prev=p;}');
+ console.log('OK FSRS-6 learning, retention, relearning, long-run numeric checks');
+ await A('createSmart("astronaut")'); await A('createSmart(" ASTRONAUT ")');await A('createSmart("galaxy")');
+ A('assert.equal(state.words.length,32);assert.equal(state.custom.length,1);assert.equal(state.custom[0],"Science & Space");assert.equal(state.words[1].meaning,"Phi hành gia");assert.equal(state.words[1].type,"noun");assert.equal(ready(state.words[0]),true);assert(backupSpeech.astronaut.length>1000);assert(Object.keys(backupSpeech).length>=79);assert(localBank.size>100);assert([...Object.keys(backupSpeech)].every(k=>localBank.has(k)));');
+ await A('createSmart("unlisted offline term")');
+ A('assert.equal(state.words.length,32);assert(state.words.every(ready));assert.equal($("newTerm").value,"unlisted offline term");assert.equal(safeImage("javascript:bad"),"");assert.equal(creditLink("https://invalid.com"),"");');
+ console.log('OK auto-created deck, duplicate guard, local fallback, offline rejection, speech coverage');
+ const browser=mem(),Z=device(browser),mixed='apple\r\napplle\n\n BANANA  \napple\nclimate   change\ninvalid!';
+ await Z('createSmart('+JSON.stringify(mixed)+')');
+ Z('assert.equal(state.words.length,33);assert(state.words.every(ready));assert.equal(lastBatch.length,6);assert.equal(lastBatch[4].line,6);assert(lastBatch[3].duplicate);assert.equal(lastBatch[1].suggestion,"apple");assert.equal(lastBatch[5].issue,"format");');
+ assert.equal(Z('$("newTerm").value'),'applle\ninvalid!');
+ Z('assert.equal(wordSet.size>110000,true);assert(inDictionary("organise")&&inDictionary("organize"));assert(!inDictionary("recieve"));assert.equal(suggestWord("recieve"),"receive");');
+ const reloaded=device(browser);
+ reloaded('assert.equal(state.words.length,33);assert(state.words.every(ready));assert(!state.words.some(w=>w.word==="applle"));assert(state.words.some(w=>w.word==="climate change"));');
+ Z('correction(lastBatch[1]);');assert.equal(Z('$("newTerm").value'),'apple\ninvalid!');
+ const before=Z('localStorage.getItem(KEY)');
+ await Z('createSmart("apple\\ninvalid!\\napplle")');
+ assert.equal(Z('localStorage.getItem(KEY)'),before);
+ Z('navigator.onLine=true;options.images=false;fetch=async(url)=>url.includes("mymemory")?Response.json({responseStatus:200,responseData:{translatedText:"dịch giả"}}):new Response("",{status:404})');
+ await Z('createSmart("impoorrtannt\\nneww termm")');
+ assert.equal(Z('localStorage.getItem(KEY)'),before);assert.equal(await Z('spelling("applle")'),'missing');
+ Z('assert.equal(lastBatch[0].issue,"missing");assert.equal(lastBatch[1].issue,"missing");assert(!lastBatch[0].id);');
+ Z('fetch=async()=>Response.json([{word:"applle",meanings:[{definitions:[{definition:"Misspelling of apple"}]}]}]);');
+ assert.equal(await Z('spelling("applle")'),'missing');
+ Z('fetch=async()=>{throw Error("offline");}');
+ assert.equal(await Z('spelling("xzyzwwzz")'),'unavailable');assert.equal(await Z('spelling("water")'),'');
+ Z('assert.equal(pictureQuery("resilient"),"seedling cracked asphalt");assert.equal(pictureQuery("constructor"),"constructor");assert(!validPhoto(corePictures.apple));assert.equal(imagePath(corePictures.apple),"./photos/apple.jpg");assert.equal(imagePath({file:"../../untrusted",url:"javascript:bad"}),"");');
+ Z('assert(badLabel.test("Label with caption"));assert(badLabel.test("Street sign"));assert(!badLabel.test("Cat in the garden"));assert(relevance("sleeping cat","sleeping cat","")>relevance("sleeping cat","sleeping dog",""));');
+ Z('assert.equal(photoRecords({query:{pages:[{title:"File:Cat logo.jpg",imageinfo:[{thumburl:corePictures.cat.url,descriptionurl:corePictures.cat.page,mime:"image/jpeg",extmetadata:{LicenseShortName:{value:"Public domain"}}}]}]}},"cat").length,0)');
+ Z('options.images=true;');assert.equal(await Z('inspectPhoto(corePictures.apple)'),true);
+ assert.equal(await Z('checkPixels({})'),false);
+ console.log('OK mixed lines, duplicates, correction, no invalid drafts after reload, offline, dictionary errors, photo filters');
+ const R=device();
+ R('assert.equal(photoSense("train","noun","tàu hỏa"),"passenger train railway");assert.equal(photoSense("train","verb","huấn luyện"),"athlete workout");assert.equal(photoSense("bank","noun","bờ sông"),"river bank");assert.equal(photoSense("bank","noun","ngân hàng"),"bank vault");');
+ R('const sampleSense=fromWiktionary({entries:[{language:{code:"en"},partOfSpeech:"noun",senses:[{definition:"A long-necked mammal",translations:[{language:{code:"vi"},word:"hươu cao cổ"}]},{definition:"Rhyming slang for a laugh",examples:["Are you having a giraffe?"],synonyms:["bubble bath"]}]}]},"giraffe");assert.equal(sampleSense.meaning,"hươu cao cổ");assert.equal(sampleSense.synonyms,"");assert.equal(sampleSense.example,"");');
+ R('navigator.onLine=true;options.images=false;let count=0,running=0,peak=0;const normalLookup=smartLookup;smartLookup=async term=>{count++;running++;peak=Math.max(peak,running);await Promise.resolve();running--;return normalLookup(term);};');
+ const list=R('[...localBank.keys()].filter(k=>!state.words.some(w=>headword(w.word)===k)).slice(0,50).join("\\n")');
+ await R('createSmart('+JSON.stringify(list)+')');
+ R('assert.equal(count,50);assert.equal(peak,4);assert.equal(state.words.length,80);assert.equal(state.custom.length,new Set(state.custom).size);assert(state.words.every(ready));assert.equal(lastBatch.filter(j=>j.saved).length,50);');
+ console.log('OK polysemous photo cues, single-sense examples, batch of 50 words, max 4 parallel lookups');
+ const B=device();
+ for(const run of [A,B])run('auth={id:"user-a",origin:PROJECT.url,token:"test",expires:Date.now()+9999999};navigator.onLine=true;options.remote=false;options.images=false;');
+ await A('syncCloud(true)');await B('syncCloud(true)');
+ assert.equal(writes,1);assert.equal(B('state.words.length'),32);
+ await A('createSmart("apple")');await B('createSmart("inflation")');await A('syncCloud(true)');
+ forceRace=true;await B('syncCloud(true)');await A('syncCloud(true)');
+ for(const run of [A,B])run('assert.equal(state.words.length,34);assert(state.words.some(w=>w.meaning==="Update during sync"));assert(state.words.some(w=>w.word==="inflation"));assert(state.words.some(w=>w.word==="apple"));');
+ A('const removed=state.words.find(w=>w.word==="apple");persist({...state,removed:{...state.removed,[removed.id]:Date.now()+2},words:state.words.filter(w=>w.id!==removed.id)});');
+ B('const reviewed=state.words.find(w=>w.word==="galaxy");persist({...state,progress:{...state.progress,[reviewed.id]:plansFor(reviewed)[3]}});');
+ await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
+ for(const run of [A,B])run('assert.equal(state.words.length,33);assert(!state.words.some(w=>w.word==="apple"));assert(learned(state.words.find(w=>w.word==="galaxy")));');
+ console.log('OK two simulated clients, stale write retry, delete and review merge');
+ await edgeTest();
+}
+
+async function edgeTest(){
+ let handler,modelCalls=0;
+ const env={SUPABASE_URL:'https://test.invalid',SUPABASE_ANON_KEY:'public-test'};
+ const fetch=async(url,opts)=>{
+   if(url.includes('/auth/v1/user'))return Response.json({id:'auth-id'});
+   if(url.includes('api.openai.com')){modelCalls++;const body=JSON.parse(opts.body);assert.equal(body.store,false);assert.equal(body.text.format.strict,true);
+     return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({valid:true,type:'noun',meaning:'Tàu hỏa',ipa:'/treɪn/',synonyms:['railway train'],topic:'Travel & Transport',picture:'train',example:'Hundreds of commuters take this train to work every weekday morning.'})}]}]});}
+   if(url.includes('freedictionaryapi.com'))return Response.json({word:'train',entries:[{language:{code:'en'},partOfSpeech:'noun',senses:[{translations:[{language:{code:'vi'},word:'tàu hỏa'}],definition:'A passenger train',examples:[],synonyms:['railway train']}]}]});
+   if(url.includes('tatoeba.org'))return Response.json({data:[{id:50,lang:'eng',text:'The train is leaving now.',license:'CC0 1.0'}]});
+   if(url.includes('api.dictionaryapi.dev'))return Response.json([{word:'train',phonetic:'/treɪn/',meanings:[{partOfSpeech:'noun',definitions:[{definition:'passenger train'}]}]}]);
+   if(url.includes('mymemory'))return Response.json({responseStatus:200,responseData:{translatedText:'Đào tạo'}});
+   if(url.includes('commons.wikimedia'))return Response.json({query:{pages:[{title:'File:Train.jpg',imageinfo:[{thumburl:'https://thumb.wikimedia.org/test.jpg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Train.jpg',mime:'image/jpeg',extmetadata:{LicenseShortName:{value:'Public domain'}}}]}]}});
+   throw Error('Unknown test endpoint');
+ };
+ const ctx=vm.createContext({Deno:{env:{get:k=>env[k]},serve:fn=>handler=fn},Supabase:{ai:{Session:class{async run(s){return s.toLowerCase().includes('train')?[1,0]:[0,1];}}}},
+  URL,URLSearchParams,AbortController,fetch,Response,console,assert,...mockClock});
+ vm.runInContext(edge,ctx);
+ const call=async(term,auth=true)=>handler(new Request('https://test.invalid',{method:'POST',headers:auth?{Authorization:'Bearer test'}:{},body:JSON.stringify({word:term,images:true,topics:['Academic words']})}));
+ assert.equal((await call('train',false)).status,401);assert.equal((await call('<x>')).status,400);
+ const c=await (await call('train')).json();
+ assert.equal(c.source,'gte');assert.equal(c.topic,'Travel & Transport');assert.equal(c.meaning,'tàu hỏa');assert.equal(c.ipa,'/treɪn/');assert.equal(c.example,'The train is leaving now.');assert.equal(c.verified,true);assert.equal(c.photo,undefined);
+ const results=await (await handler(new Request('https://test.invalid',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({word:'train',action:'images',query:'train'})}))).json();
+ assert.equal(results.candidates[0].license,'Public domain');
+ env.OPENAI_API_KEY='test';env.IELTS_AI_USER_ID='another-id';await call('train');assert.equal(modelCalls,0);
+ env.IELTS_AI_USER_ID='auth-id';const a=await (await call('train')).json();
+ assert.equal(a.source,'openai');assert.equal(modelCalls,1);assert.equal(a.meaning,'Tàu hỏa');
+ const unknown=await (await call('traiinn')).json();
+ assert.equal(unknown.verified,false);assert.equal(unknown.invalid,true);assert.equal(modelCalls,1);
+ console.log('OK simulated Edge: auth, validation, Vietnamese sense, Tatoeba, photo, AI topic and account restriction');
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

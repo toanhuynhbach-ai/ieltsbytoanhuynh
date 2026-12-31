@@ -1,0 +1,10 @@
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+.supabase/
+supabase/.temp/
+supabase/.branches/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,3 @@
+[functions.ielts-card]
+verify_jwt = true
+entrypoint = "./functions/ielts-card/index.js"
