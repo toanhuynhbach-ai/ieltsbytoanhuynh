@@ -1,4 +1,4 @@
-# IELTS by Toan v4.1
+# IELTS by Toan v4.2
 
 [Mở IELTS by Toan trên GitHub Pages](https://toanhuynhbach-ai.github.io/ieltsbytoanhuynh/)
 
@@ -6,7 +6,16 @@ Trang học từ vựng tiếng Anh cho người Việt có flashcard, phiên â
 
 ## Chạy trang web
 
-GitHub Pages đọc thư mục gốc của nhánh `main`. Khi cập nhật, giữ `index.html`, `photos/`, `vision/` và `NOTICE.txt` cùng cấp. Ứng dụng chạy trực tiếp, không cần bước biên dịch. Có thể chạy thử tại máy bằng `python3 -m http.server 8000` trong thư mục này, sau đó mở [localhost](http://localhost:8000/). Dùng máy chủ HTTP để trình duyệt tải được mô hình lọc ảnh.
+GitHub Pages đọc thư mục gốc của nhánh `main`. Khi cập nhật, giữ `index.html`, `assets/`, `photos/`, `vision/` và `NOTICE.txt` cùng cấp. Ứng dụng chạy trực tiếp, không cần bước biên dịch. Có thể chạy thử tại máy bằng `python3 -m http.server 8000` trong thư mục này, sau đó mở [localhost](http://localhost:8000/). Dùng máy chủ HTTP để trình duyệt tải được mô hình lọc ảnh.
+
+## Kế hoạch thi IELTS
+
+Trên máy tính, xem cột bên phải trang chủ. Trên điện thoại, chạm vào thanh màu xanh dưới lời chào để mở lịch và mục tiêu.
+
+- **Chuỗi ngày học** tăng khi bạn lật và đánh giá ít nhất một thẻ trong ngày theo giờ trên thiết bị. Mở trang hoặc bỏ qua thẻ không tăng chuỗi. Nếu hôm qua có học, bạn có đến hết hôm nay để giữ chuỗi. Khi nâng cấp từ v4.1, ứng dụng chỉ khôi phục được những ngày còn mốc ôn thực tế trên thẻ.
+- **Chọn ngày thi IELTS** bằng cách bấm một ngày trên lịch hoặc nhập trong hộp kế hoạch. Bạn có thể đổi hoặc xóa ngày bất cứ lúc nào. Dùng hai mũi tên để đổi tháng và bấm tên tháng để trở về tháng hiện tại. Màu vàng cam đánh dấu ngày thi, dấu chấm đánh dấu ngày có học.
+- **Mục tiêu từ vựng** mặc định là 1.000 từ. Bấm biểu tượng bút để sửa rồi chọn **Lưu kế hoạch**. Vòng tiến độ tính theo số thẻ trong thư viện đã được đánh giá ít nhất một lần, bao gồm các thẻ đã học trước khi đặt mục tiêu. Ôn lại thẻ cũ không làm tăng số từ. Khi đã có ngày thi, số từ mới cần học mỗi ngày bằng số còn thiếu chia cho số ngày từ hôm nay đến trước ngày thi, làm tròn lên.
+- **Đồng bộ** ngày học, ngày thi và mục tiêu khi đăng nhập cùng tài khoản. Lịch sử ngày học được gộp giữa các thiết bị. Ngày thi và mục tiêu được cập nhật riêng theo thời điểm chỉnh sửa gần nhất. Chế độ khách lưu trên trình duyệt đang dùng.
 
 ## Tạo thẻ từ danh sách
 

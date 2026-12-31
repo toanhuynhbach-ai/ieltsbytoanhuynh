@@ -3,25 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#F8F9FA">
-<title>IELTS by Toan · Từ vựng v4.1</title>
+<meta name="theme-color" content="#F4FAF7">
+<title>IELTS by Toan · Từ vựng v4.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
-/* IELTS by Toan · v4.1 */
+/* IELTS by Toan · v4.2 */
 :root {
   color-scheme:light;
-  --bg:#f8f9fa; --panel:#fff; --ink:#1e293b; --muted:#637086; --faint:#717d92;
-  --border:#e3e7ef; --soft:#f3f5fa; --accent:#6366f1; --strong:#5558e8; --active:#eef0ff;
-  --red:#c23546; --shadow:0 2px 4px #1d305305,0 4px 14px #172b4d03;
-  --sidebar:clamp(210px,17.8vw,248px);
+  --bg:#f4faf7; --panel:#fff; --ink:#183632; --muted:#546e69; --faint:#677e79;
+  --border:#dcebe4; --soft:#edf6f1; --accent:#10af87; --strong:#007659; --active:#dcf8ed;
+  --red:#c23546; --shadow:0 2px 4px #0c523804,0 5px 15px #0a533805;
+  --sidebar:clamp(200px,16vw,244px);
 }
 body.dark {
   color-scheme:dark;
-  --bg:#121212; --panel:#1c1d21; --ink:#f1f5f9; --muted:#abb4c4; --faint:#a4aebe;
-  --border:#32343c; --soft:#272931; --accent:#8b91ff; --strong:#acaeff; --active:#2e2e4c;
+  --bg:#101b19; --panel:#192825; --ink:#ecfaf6; --muted:#adc7bf; --faint:#a4bbb4;
+  --border:#30453f; --soft:#253c36; --accent:#35cf9e; --strong:#77eac6; --active:#174439;
   --red:#ffa6ad; --shadow:none;
 }
 *{box-sizing:border-box}
@@ -40,8 +40,8 @@ i[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:
 .btn,.icon-btn,.quiet,.theme,nav button,.brand,.actions,.card-tools,.row-actions,.modal-foot{display:flex;align-items:center;justify-content:center}
 .btn{font-size:.9375rem;font-weight:600;line-height:1.25;border:1px solid transparent;gap:8px;min-height:44px;padding:11px 17px;border-radius:10px;white-space:nowrap;letter-spacing:-.015em}
 .btn svg{width:18px;height:18px;stroke-width:2}
-.primary{background:#595ce8;color:white;box-shadow:0 2px 4px #494cc524}
-.primary:hover{background:#484bd5}
+.primary{background:#008362;color:white;box-shadow:0 2px 4px #007c602b}
+.primary:hover{background:#006a50}
 .secondary{background:var(--panel);color:var(--ink);border-color:var(--border);box-shadow:var(--shadow)}
 .secondary:hover{color:var(--strong);border-color:var(--accent)}
 .danger{color:white;background:#cd3547}
@@ -71,8 +71,8 @@ i[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:
 .brand{justify-content:flex-start;gap:12px;padding:0 10px;white-space:nowrap;font-size:1.13rem;letter-spacing:-.05em;font-weight:800}
 .brand .by{font-weight:600}
 .brand-icon{isolation:isolate;position:relative;display:grid;place-items:center;width:34px;height:36px;flex:none}
-.brand-icon:before,.brand-icon span{content:"";position:absolute;inset:2px 4px 2px 1px;background:#c2c4ff;border-radius:7px;transform:rotate(-12deg)}
-.brand-icon span{display:grid;place-items:center;inset:2px 0 2px 5px;background:linear-gradient(145deg,#7779ff,#4f49de);transform:rotate(6deg);color:white;font-size:1.25rem;font-weight:800;letter-spacing:-.05em}
+.brand-icon:before,.brand-icon span{content:"";position:absolute;inset:2px 4px 2px 1px;background:#8fe6c1;border-radius:7px;transform:rotate(-12deg)}
+.brand-icon span{display:grid;place-items:center;inset:2px 0 2px 5px;background:linear-gradient(145deg,#20c69a,#008061);transform:rotate(6deg);color:white;font-size:1.25rem;font-weight:800;letter-spacing:-.05em}
 nav{margin-top:48px;display:grid;gap:6px}
 nav button,.theme{gap:13px;justify-content:flex-start;text-align:left;padding:13px 15px;border-radius:10px;color:var(--muted);font-weight:550;font-size:.9475rem}
 nav button:hover,.theme:hover{background:var(--soft);color:var(--ink)}
@@ -81,9 +81,9 @@ nav button.active{color:var(--strong);background:var(--active);font-weight:650}
 nav .active .bubble{background:var(--panel)}
 .sidebar-foot{margin-top:auto;padding-top:30px}
 .theme{width:100%;font-size:.9rem;gap:10px}
-.toggle{margin-left:auto;display:flex;align-items:center;width:32px;height:19px;padding:3px;border-radius:10px;background:#d8dce6;transition:background .15s}
+.toggle{margin-left:auto;display:flex;align-items:center;width:32px;height:19px;padding:3px;border-radius:10px;background:#cadbd5;transition:background .15s}
 .toggle:after{content:"";width:13px;height:13px;border-radius:100%;background:white;box-shadow:0 1px 2px #0001;transition:transform .15s}
-.dark .toggle{background:#6467f0}
+.dark .toggle{background:#0fa580}
 .dark .toggle:after{transform:translateX(13px)}
 .profile{margin-top:14px;border-top:1px solid var(--border);padding:23px 7px 0;display:flex;align-items:center;gap:12px}
 .avatar{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--active);color:var(--strong);font-size:.875rem;font-weight:700}
@@ -111,7 +111,7 @@ input,textarea,select{appearance:none;outline:none;border-radius:10px;border:1px
 select{cursor:pointer;padding-right:38px;text-overflow:ellipsis}
 select:focus-visible{outline:none}
 textarea{resize:vertical;height:auto;min-height:68px;line-height:1.4}
-input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6366f11b}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #03b77f21}
 input[aria-invalid=true]{border-color:var(--red)}
 ::placeholder{color:var(--faint);opacity:1}
 .search input,.filter select{padding-left:41px;font-size:.9375rem}
@@ -188,7 +188,7 @@ dialog form{padding:24px 27px 25px}
 #toastText{overflow-wrap:anywhere}
 #toast .icon-btn{color:#cdd6ec}
 #toast .icon-btn:hover{background:#ffffff1f}
-#undo{color:#cbcaff;font-weight:650;white-space:nowrap;padding:8px 4px}
+#undo{color:#79f5cd;font-weight:650;white-space:nowrap;padding:8px 4px}
 /* Flashcards */
 .study{max-width:760px;margin:auto}
 .study-head{text-align:center;margin-inline:-10px}
@@ -340,10 +340,10 @@ dialog form{padding:24px 27px 25px}
 .sidebar .connect{margin-top:10px;margin-bottom:0;font-size:.88rem}
 .connect span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .connected i{color:var(--tone)}
-.quick{padding:16px 18px 12px;border-radius:16px;border:1px solid #dadcf8;background:linear-gradient(112deg,#f1f1ff,#f2f7ff);margin:0 0 20px}
-.dark .quick{background:linear-gradient(115deg,#26263b,#1e2432);border-color:#3a3b5c}
-.entry{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid #dcdff1;box-shadow:0 2px 5px #21278908;border-radius:13px;padding:7px 8px 7px 18px}
-.entry:focus-within{box-shadow:0 0 0 3px #6366f116;border-color:var(--accent)}
+.quick{padding:16px 18px 12px;border-radius:16px;border:1px solid #c5ebdc;background:linear-gradient(112deg,#e0f8ee,#eafaf5);margin:0 0 20px}
+.dark .quick{background:linear-gradient(115deg,#173c32,#1a312b);border-color:#275445}
+.entry{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid #cee9de;box-shadow:0 2px 5px #1470480a;border-radius:13px;padding:7px 8px 7px 18px}
+.entry:focus-within{box-shadow:0 0 0 3px #00af841c;border-color:var(--accent)}
 .dark .entry{border-color:var(--border)}
 .entry textarea{flex:1;min-width:0;border:0;box-shadow:none;padding:8px 0;font-size:1.0625rem;color:var(--ink);font-weight:500}
 .entry textarea::placeholder{font-weight:400}
@@ -355,7 +355,7 @@ dialog form{padding:24px 27px 25px}
 .quick-foot button:hover,.linkish:hover{text-decoration:underline}
 #quickHelp.busy:before{content:"";display:inline-block;border:2px solid var(--border);border-top-color:var(--strong);border-radius:100%;animation:spin 1s linear infinite;width:11px;height:11px;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
-#recent{display:flex;gap:16px;align-items:center;padding:14px 3px 4px;border-top:1px solid #8a8de733;margin-top:12px;overflow-wrap:anywhere}
+#recent{display:flex;gap:16px;align-items:center;padding:14px 3px 4px;border-top:1px solid #0fa58033;margin-top:12px;overflow-wrap:anywhere}
 #recent .info{flex:1;min-width:0;display:grid;gap:4px}
 #recent .detail{font-size:.9rem;color:var(--muted)}
 #recent .headline{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
@@ -377,7 +377,7 @@ dialog form{padding:24px 27px 25px}
 .check,.line{display:flex;align-items:center;gap:10px;font-size:.94rem;margin:17px 0;cursor:pointer}
 .line{justify-content:space-between;margin-bottom:4px}
 .line b,#person{color:var(--strong)}
-input[type=range],input[type=checkbox]{appearance:auto;accent-color:#585ce8;box-shadow:none;cursor:pointer;padding:0}
+input[type=range],input[type=checkbox]{appearance:auto;accent-color:var(--accent);box-shadow:none;cursor:pointer;padding:0}
 input[type=range]{height:20px}
 input[type=checkbox]{width:18px;height:18px;flex:none;margin:0}
 input[type=range]:focus-visible,input[type=checkbox]:focus-visible{outline:2px solid var(--strong);outline-offset:3px}
@@ -528,6 +528,7 @@ main{padding-top:clamp(28px,3vw,46px)}
  .entry #quickSave{padding-inline:10px}
 }
 </style>
+<link rel="stylesheet" href="./assets/journey.css">
 </head>
 <body>
 <script>
@@ -543,6 +544,7 @@ main{padding-top:clamp(28px,3vw,46px)}
     <button id="navWords"><i data-icon="book"></i>Từ vựng</button>
     <button id="navReview"><i data-icon="layers"></i>Ôn tập<span class="bubble" id="countReview"></span></button>
   </nav>
+  <div class="sidebar-garden" aria-hidden="true"><img src="./assets/study-cat.webp" alt="" width="510" height="510" decoding="async"></div>
   <div class="sidebar-foot">
     <button class="theme connect jade" id="cloudButton" aria-label="Đăng nhập để đồng bộ"><i data-icon="cloud"></i><span id="cloudLabel">Đăng nhập</span></button>
     <button class="theme connect" id="optionsButton" aria-label="Cài đặt học tập"><i data-icon="settings"></i><span>Cài đặt</span></button>
@@ -554,35 +556,104 @@ main{padding-top:clamp(28px,3vw,46px)}
   <div id="storageWarning" class="notice" role="alert" hidden></div>
   <section id="home">
     <header class="top">
-      <div><h1>Chào Toàn!</h1><p class="subtitle" id="summary"></p></div>
+      <div><h1>Chào Toàn! <svg viewBox="0 0 40 40" class="sprout" aria-hidden="true">
+        <path d="M19 23C6 25 2 16 2 9c10-1 18 4 17 14" fill="#85d97d"/><path d="M20 20C18 8 27 3 38 3c0 12-8 18-18 17" fill="#21c18b"/>
+        <path d="M20 35Q22 21 10 16M20 26Q22 16 30 11" fill="none" stroke="#06976a" stroke-width="2.6" stroke-linecap="round"/>
+      </svg></h1><p class="subtitle" id="summary"></p></div>
       <div class="actions">
 
         <button class="btn primary" id="reviewBtn"><i data-icon="play"></i>Ôn tập ngay</button>
       </div>
     </header>
-    <form id="quick" class="quick" autocomplete="off">
-      <div class="entry">
-        <span class="q-icon"><i data-icon="spark"></i></span>
-        <textarea id="newTerm" rows="1" placeholder="Nhập từ hoặc cụm từ tiếng Anh…" aria-label="Từ tiếng Anh để tạo thẻ" aria-describedby="quickHelp" required lang="en" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-        <button type="submit" id="quickSave" class="btn primary">Tạo thẻ</button>
+    <button type="button" id="gardenToggle" aria-expanded="false" aria-controls="garden">
+      <span><i data-icon="flame"></i><b id="miniStreak"></b><small>Chuỗi học</small></span>
+      <span><i data-icon="calendar"></i><b id="miniExam"></b><small>Thi IELTS</small></span>
+      <span><i data-icon="target"></i><b id="miniGoal"></b><small>Mục tiêu</small></span>
+      <i data-icon="down"></i>
+    </button>
+    <aside id="garden" aria-label="Hành trình IELTS">
+      <section class="garden-card streak-card" aria-labelledby="streakHeading">
+        <h2 id="streakHeading">Chuỗi ngày học</h2>
+        <div class="streak-total"><strong id="streakDays">0</strong> ngày</div>
+        <p id="streakTip"></p>
+        <svg class="streak-art" viewBox="0 0 110 106" aria-hidden="true" fill="none">
+          <defs>
+            <linearGradient id="fire" x2=".27" y2="1">
+              <stop stop-color="#ffbc35"/><stop offset=".6" stop-color="#ff8432"/><stop offset="1" stop-color="#ff6740"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="56" cy="97" rx="26" ry="4" fill="#329c7f" opacity=".16"/>
+          <g class="flame-body">
+            <path d="M57 92C32 92 20 77 21 59C22 48 28 42 33 39C34 45 36 48 39 49C37 29 61 25 54 5C67 11 84 27 76 48C81 46 84 39 84 35C106 64 87 92 57 92Z" fill="url(#fire)"/>
+            <path d="M56 88C36 88 27 73 34 59C37 63 39 64 43 65C40 52 57 48 58 35C75 48 67 59 70 61C73 61 76 59 78 54C85 70 76 88 56 88Z" fill="#ffde64"/>
+            <path d="M44 65v3m24-3v3M52 70q4 5 8 0" stroke="#6a351b" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M38 72h4m28 0h4" stroke="#ff9870" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <path d="M24 14q1.5 9 9 10-8 1-9 11-1.5-9-9-11 8-1 9-10M99 29q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#ffb224"/>
+          <path d="M11 64q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M94 76q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7" fill="#23bb8c"/>
+        </svg>
+        <div class="week" id="streakWeek" aria-label="Tuần này"></div>
+      </section>
+      <section class="garden-card goal-card" aria-labelledby="goalHeading">
+        <div class="garden-heading">
+          <h2 id="goalHeading"><i data-icon="target"></i>Mục tiêu từ vựng</h2>
+          <button class="icon-btn" id="editGoal" type="button" aria-label="Sửa mục tiêu từ vựng" title="Sửa mục tiêu từ vựng"><i data-icon="pen"></i></button>
+        </div>
+        <div class="goal-body">
+          <div class="goal-ring" id="goalRing" role="progressbar" aria-labelledby="goalHeading" aria-valuemin="0" aria-valuemax="100">
+            <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36"/><circle cx="42" cy="42" r="36" pathLength="100" id="goalArc" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+            <b id="goalPct"></b>
+          </div>
+          <div class="goal-numbers">
+            <p>Đã học</p>
+            <div><strong id="goalStudied"></strong> / <span id="goalWords"></span> từ</div>
+            <p id="goalPace"></p>
+          </div>
+        </div>
+      </section>
+      <section class="garden-card calendar-card" aria-label="Lịch học và ngày thi IELTS">
+        <button type="button" id="editExam">
+          <span class="date-symbol"><i data-icon="calendar"></i></span>
+          <span><strong id="examCountdown"></strong><small id="examCaption"></small></span>
+          <i data-icon="pen"></i>
+        </button>
+        <div class="garden-heading calendar-controls">
+          <h2><button type="button" id="calendarMonth" title="Về tháng hiện tại" aria-live="polite"></button></h2>
+          <div>
+            <button type="button" class="icon-btn" id="prevMonth" aria-label="Tháng trước"><i data-icon="prev"></i></button>
+            <button type="button" class="icon-btn" id="nextMonth" aria-label="Tháng sau"><i data-icon="next"></i></button>
+          </div>
+        </div>
+        <div class="calendar-grid day-labels" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+        <div class="calendar-grid" id="calendarDays" role="group" aria-labelledby="calendarMonth"></div>
+        <div class="calendar-key"><span>Hôm nay</span><span>Đã học</span><span>Ngày thi</span></div>
+      </section>
+    </aside>
+    <div class="home-work">
+      <form id="quick" class="quick" autocomplete="off">
+        <div class="entry">
+          <span class="q-icon"><i data-icon="spark"></i></span>
+          <textarea id="newTerm" rows="1" placeholder="Nhập từ tiếng Anh…" aria-label="Từ tiếng Anh để tạo thẻ" aria-describedby="quickHelp" required lang="en" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+          <button type="submit" id="quickSave" class="btn primary">Tạo thẻ</button>
+        </div>
+        <div class="quick-foot">
+          <span id="quickHelp" class="example" role="status">Mỗi dòng một từ hoặc cụm từ.</span>
+          <button type="button" id="homeAdd">Nhập thủ công</button>
+        </div>
+        <div id="batchRows" aria-label="Kết quả theo dòng" hidden></div>
+        <div id="recent" aria-live="polite" hidden></div>
+      </form>
+      <div class="stats">
+        <div class="stat"><span class="tile violet"><i data-icon="book"></i></span><div><span>Tổng từ vựng</span><strong id="total">0</strong></div></div>
+        <div class="stat"><span class="tile jade"><i data-icon="check"></i></span><div><span>Đã học</span><strong id="learned">0</strong></div></div>
+        <div class="stat"><span class="tile amber"><i data-icon="clock"></i></span><div><span>Đến hạn ôn</span><strong id="due">0</strong></div></div>
       </div>
-      <div class="quick-foot">
-        <span id="quickHelp" role="status">Mỗi dòng một từ hoặc cụm từ. Nhấn Ctrl + Enter hoặc ⌘ + Enter để tạo thẻ.</span>
-        <button type="button" id="homeAdd">Nhập thủ công</button>
+      <div class="section-title">
+        <h2>Bộ từ vựng</h2>
+        <div class="search"><i data-icon="search"></i><input id="searchDeck" type="search" placeholder="Tìm bộ từ vựng…" aria-label="Tìm bộ từ vựng"></div>
       </div>
-      <div id="batchRows" aria-label="Kết quả theo dòng" hidden></div>
-      <div id="recent" aria-live="polite" hidden></div>
-    </form>
-    <div class="stats">
-      <div class="stat"><span class="tile violet"><i data-icon="book"></i></span><div><span>Tổng từ vựng</span><strong id="total">0</strong></div></div>
-      <div class="stat"><span class="tile jade"><i data-icon="check"></i></span><div><span>Đã học</span><strong id="learned">0</strong></div></div>
-      <div class="stat"><span class="tile amber"><i data-icon="clock"></i></span><div><span>Đến hạn ôn</span><strong id="due">0</strong></div></div>
+      <div class="grid" id="decks"></div>
     </div>
-    <div class="section-title">
-      <h2>Bộ từ vựng</h2>
-      <div class="search"><i data-icon="search"></i><input id="searchDeck" type="search" placeholder="Tìm bộ từ vựng…" aria-label="Tìm bộ từ vựng"></div>
-    </div>
-    <div class="grid" id="decks"></div>
   </section>
   <section id="wordList" hidden>
     <header class="top">
@@ -629,6 +700,29 @@ main{padding-top:clamp(28px,3vw,46px)}
     </div>
   </section>
 </main>
+<dialog id="planEditor" aria-labelledby="planTitle">
+  <form id="planForm" novalidate>
+    <div class="modal-title">
+      <h2 id="planTitle">Kế hoạch thi IELTS</h2>
+      <button type="button" id="closePlan" class="icon-btn" aria-label="Đóng"><i data-icon="x"></i></button>
+    </div>
+    <div class="field">
+      <div class="exam-label"><label for="examInput">Ngày thi IELTS dự kiến</label><button id="clearExam" class="linkish" type="button">Xóa ngày</button></div>
+      <input id="examInput" type="date" max="9999-12-31" aria-describedby="examNote">
+      <small id="examNote">Chưa có lịch thi? Bạn có thể để trống ngày.</small>
+    </div>
+    <label class="field" for="goalInput">Mục tiêu số từ đã học
+      <input id="goalInput" type="number" min="1" step="1" max="999999" required inputmode="numeric" aria-describedby="wordNote">
+      <small id="wordNote">Mỗi thẻ được tính một lần sau khi bạn đánh giá, kể cả khi ôn lại nhiều lần.</small>
+    </label>
+    <div id="planPreview" role="status"></div>
+    <p id="planError" class="error" role="alert" hidden></p>
+    <div class="modal-foot">
+      <button type="button" class="btn secondary" id="cancelPlan">Hủy</button>
+      <button type="submit" class="btn primary" id="savePlan">Lưu kế hoạch</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="editor" aria-labelledby="formTitle">
   <form id="wordForm" novalidate autocomplete="off">
     <div class="modal-title">
@@ -705,6 +799,7 @@ main{padding-top:clamp(28px,3vw,46px)}
   </div>
 </dialog>
 
+<script src="./assets/journey.js"></script>
 <script>
 "use strict";
 
@@ -762,6 +857,10 @@ const seed = raw.flatMap(([, , rows], i) => rows.map(([word, ipa, type, meaning,
   ({id:i+'-'+j, deck:decks[i].id, word, ipa, type, meaning, example, synonyms})));
 const fields = ['deck','word','meaning','ipa','type','example','synonyms'];
 const paths = {
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M8 14h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3',
+  target:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM17 12a5 5 0 1 1-5-5 5 5 0 0 1 5 5Zm-5 0h.1',
+  prev:'M15 6l-6 6 6 6',next:'m9 6 6 6-6 6',tick:'M5 12l4 4L19 6',
+  flame:'M12 22c-8 0-10-9-6-13q0 4 3 4c-1-6 5-7 3-11 4 2 6 6 5 10 1 0 2-1 2-3 4 7 0 13-7 13Z',
   spark:'M10 3l2.6 7.4L20 13l-7.4 2.6L10 23l-2.6-7.4L0 13l7.4-2.6L10 3ZM19 1v6M16 4h6M21 17v4M19 19h4',
   cloud:'M6 18h12a4.5 4.5 0 0 0 .4-9A7 7 0 0 0 5 8.8 4.7 4.7 0 0 0 6 18Z',
   settings:'M3 6h3m4 0h11M3 12h10m4 0h4M3 18h4m4 0h10M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM11 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
@@ -813,7 +912,7 @@ function setTheme(dark) {
   document.body.classList.toggle('dark',dark);
   $('theme').setAttribute('aria-checked',String(dark));
   $('theme').querySelector('i').replaceChildren(icon(dark?'sun':'moon'));
-  document.querySelector('meta[name="theme-color"]').content = dark?'#121212':'#F8F9FA';
+  document.querySelector('meta[name="theme-color"]').content = dark?'#101b19':'#F4FAF7';
 }
 setTheme(document.body.classList.contains('dark'));
 $('theme').onclick = () => {
@@ -983,7 +1082,7 @@ function loadData() {
     readOnly=true;warn('Không đọc được bộ từ đã lưu. Đã tạm khóa ghi để bảo vệ dữ liệu trên máy.');return initial();
   }
 }
-let state=loadData();
+let state=Journey.prepare(loadData());
 registerDecks(state);
 let savedRev=-1, localChanges=false, cloudTimer=null, auth=null;
 function persist(next,fromCloud=false) {
@@ -1021,7 +1120,7 @@ function mergeStates(left,right) {
   }
   const custom=Array.from(new Map([...(right.custom||[]),...(left.custom||[])].map(v=>[slug(v),v])).values());
   words.sort((a,b)=>(b.created||0)-(a.created||0));
-  return {words,progress,custom,removed};
+  return {words,progress,custom,removed,...Journey.merge(left,right)};
 }
 const ready=w=>!w.pending&&!!w.meaning.trim();
 const isDue=w=>ready(w)&&(!state.progress[w.id]||state.progress[w.id].due<=Date.now());
@@ -1067,6 +1166,7 @@ function summary() {
   const due=state.words.filter(w=>learned(w)&&isDue(w)).length;
   $('total').textContent=state.words.length;
   $('learned').textContent=studied;
+  if(view==='home') journeyPanel.render(studied);
   $('due').textContent=due;
   $('countReview').textContent=fresh+due;
   $('countReview').hidden=!fresh&&!due;
@@ -1388,8 +1488,16 @@ function advance(rating=null) {
   else {
     if(!flipped) return;
     const p=plansFor(w)[rating];
-    const failure=persist({...state,progress:{...state.progress,[w.id]:p}});
+    const studyDays=Journey.record(state,p);
+    const newDay=studyDays.length>state.studyDays.length;
+    const reached=!learned(w)&&state.words.filter(learned).length+1===state.plan.target;
+    const failure=persist({...state,progress:{...state.progress,[w.id]:p},studyDays});
     if(failure) return toast(failure);
+    if(reached) toast('Đạt mục tiêu '+state.plan.target.toLocaleString('vi-VN')+' từ rồi!');
+    else if(newDay) {
+      const count=Journey.streak(new Set(studyDays),Journey.dayKey(new Date(p.lastReview)));
+      toast(count===1?'Đã học hôm nay! Hẹn bạn ngày mai.':'Bạn đã học '+count+' ngày liên tiếp!');
+    }
   }
   stopVoice(); session.pos++; summary(); nextCard();
 }
@@ -1524,7 +1632,7 @@ function queueSync() {
 const sortJson=x=>Array.isArray(x)?x.map(sortJson):isObject(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sortJson(x[k])])):x;
 function sameData(a,b) {return JSON.stringify(sortJson(a))===JSON.stringify(sortJson(b));}
 function switchLibrary(key) {
-  KEY=key;warn('');state=loadData();registerDecks(state);
+  KEY=key;warn('');state=Journey.prepare(loadData());registerDecks(state);
   $('searchDeck').value='';$('searchWord').value='';$('filterDeck').value='';
   lastDeck=decks[0].id; recentId=null;renderRecent();
   $('newTerm').value='';missedImages.clear();resetBatch();home();
@@ -1535,14 +1643,14 @@ function openAccount(person,merge=false) {
   keepSession(person);switchLibrary(accountKey(person));
   if(merge) {
     const problem=persist(mergeStates(state,source));
-    if(problem)warn(problem);
+    if(problem)warn(problem);else refresh();
   }
   cloudUI('Đang kết nối');syncCloud(true);
 }
 async function syncCloud(force=false) {
   if(!auth||syncing||readOnly)return;
   if(!navigator.onLine){cloudUI('Đang ngoại tuyến');return;}
-  if((editor.open||deletion.open||view==='study')&&!localChanges&&!force)return;
+  if((editor.open||deletion.open||$('planEditor').open||view==='study')&&!localChanges&&!force)return;
   const ver=authVersion;
   syncing=true;
   if(localChanges||force)cloudUI('Đang đồng bộ…');
@@ -1562,7 +1670,8 @@ async function syncCloud(force=false) {
       const rev=rows[0]?.revision||0;
       const data=rows[0]?.payload;
       const local=state;
-      const merged=data?mergeStates(local,data):local.words.length||Object.keys(local.removed).length?local:initial();
+      const merged=data ? mergeStates(local,data) :
+        local.words.length||Object.keys(local.removed).length ? local : {...initial(),...Journey.merge(local)};
       let newRev=rev;
       if(!data||!sameData(merged,data)) {
         newRev=await request('/rest/v1/rpc/ielts_save_v4',{body:{expected_revision:rev,document:merged},token});
@@ -1572,7 +1681,7 @@ async function syncCloud(force=false) {
       }
       if(state!==local)continue;
       const different=!sameData(state,merged);
-      if(different&&(editor.open||deletion.open||view==='study')) {
+      if(different&&(editor.open||deletion.open||$('planEditor').open||view==='study')) {
         savedRev=-1;localChanges=false;cloudUI('Cập nhật khi trở về');return;
       }
       if(different) {
@@ -2014,8 +2123,9 @@ localBank.set('urbanization',{...localBank.get('urbanisation'),example:'Rapid ur
 let quickBusy=false, recentId=null;
 const pendingImages=new Set(), missedImages=new Set();
 const aiSources={local:'Từ điển có sẵn',dictionary:'Tra từ trực tuyến',gte:'Từ điển · Chủ đề từ AI',openai:'OpenAI',device:'AI trên thiết bị',manual:'Tự nhập'};
-const quickExample='Mỗi dòng một từ hoặc cụm từ. Nhấn Ctrl + Enter hoặc ⌘ + Enter để tạo thẻ.';
+const quickExample='Mỗi dòng một từ hoặc cụm từ.';
 function quickMessage(msg=quickExample,problem=false) {
+  $('quickHelp').classList.toggle('example',msg===quickExample);
   $('quickHelp').textContent=msg;$('quickHelp').classList.toggle('problem',problem);
   $('quickHelp').classList.toggle('busy',quickBusy);
 }
@@ -2734,6 +2844,7 @@ function pronounce(term,automatic=false){
   }catch{recorded();}
 }
 
+const journeyPanel=Journey.mount();
 home();inputSize();restoreAccount();
 </script>
 </body>

@@ -1,7 +1,7 @@
 /* Run with node tests/check.cjs from the project root. No keys required. */
 const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const dir=path.resolve(__dirname,'..');
-const js=fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+const js=fs.readFileSync(path.join(dir,'assets/journey.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
 const edge=fs.readFileSync(path.join(dir,'supabase/functions/ielts-card/index.js'),'utf8');
 const mem=()=>{const data=new Map();return {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};};
 function box(){
@@ -39,6 +39,62 @@ async function stubRest(url,opts) {
 }
 async function main(){
  const A=device();
+ const journey=mem(), J=device(journey);
+ J(`
+  assert.equal(Journey.validDate('2027-02-29'),false);
+  assert.equal(Journey.validDate('2028-02-29'),true);
+  assert.equal(Journey.daysLeft('2027-01-01','2026-12-31'),1);
+  assert.equal(Journey.daysLeft('2028-03-01','2028-02-28'),2);
+  assert.equal(Journey.daysLeft('2027-03-15','2027-03-14'),1);
+  assert.equal(Journey.daysLeft('','2027-02-01'),null);
+  assert.equal(Journey.countdown(-1),'Đã qua ngày thi');
+  assert.equal(Journey.countdown(0),'Hôm nay thi IELTS!');
+  assert.equal(Journey.monthKey('2027-01',-1),'2026-12');
+  assert.equal(Journey.monthKey('2026-12',1),'2027-01');
+  assert.equal(Journey.monthGrid('2028-02').days.length,29);
+  assert.equal(Journey.monthGrid('2027-02').offset,0);
+  assert.equal(Journey.monthGrid('2027-08').offset,6);
+  assert.equal(Journey.monthGrid('2027-08').days[30],'2027-08-31');
+  const series=new Set(['2026-12-28','2026-12-30','2026-12-31','2027-01-01']);
+  assert.equal(Journey.streak(series,'2026-12-31'),2);
+  assert.equal(Journey.streak(series,'2027-01-01'),3);
+  assert.equal(Journey.streak(series,'2027-01-02'),3);
+  assert.equal(Journey.streak(series,'2027-01-03'),0);
+  assert.equal(Journey.progress(4,10,2).pct,'40%');
+  assert.equal(Journey.progress(2,3,1).pct,'66,7%');
+  assert.equal(Journey.progress(1,1000,99).pct,'0,1%');
+  assert.equal(Journey.progress(9999,10000,1).pct,'99,9%');
+  assert.equal(Journey.progress(13,11,-1).pct,'100%');
+  assert.equal(Journey.progress(4,11,2).pace,'Học 4 từ mới/ngày');
+  assert.equal(Journey.progress(1,2,null).pace,'Còn 1 từ nữa');
+  assert.equal(state.plan.exam,'');
+  assert.equal(state.plan.target,1000);
+  const prior = Journey.prepare({progress:{one:{lastReview:new Date(2024,11,31,23,58).getTime()},two:{due:1, last:1}}});
+  assert.equal(prior.studyDays.join(),'2024-12-31');
+  assert.equal(Journey.merge(prior,{studyDays:['x','2025-01-01','2024-12-31']}).studyDays.join(),'2024-12-31,2025-01-01');
+  assert.equal(Journey.merge({plan:{exam:'wrong',examEdited:1000,target:0,targetEdited:1000}}).plan.target,1000);
+  const empty=state.plan;
+  const dated=Journey.updatePlan(empty,'2027-02-20',1000,100);
+  const aimed=Journey.updatePlan(empty,'',2400,90);
+  const cleared=Journey.updatePlan(dated,'',1000,110);
+  const both=Journey.merge({plan:dated},{plan:aimed});
+  assert.equal(both.plan.exam,'2027-02-20');
+  assert.equal(both.plan.target,2400);
+  assert.equal(Journey.merge(both,{plan:cleared}).plan.exam,'');
+  assert.equal(Journey.merge({plan:cleared},both).plan.exam,'');
+  options.auto=false;options.images=false;
+  begin();advance();home();assert.equal(state.studyDays.length,0);
+  begin(null,'0-0');flip(true);advance(2);home();
+  begin(null,'0-0');flip(true);advance(3);home();
+  assert.equal(state.studyDays.length,1);
+  assert.equal($('goalStudied').textContent,'1');
+  assert.equal($('streakDays').textContent,'1');
+  assert.equal(state.progress['0-0'].reviews,2);
+  assert.equal(persist({...state,plan:both.plan}),'');
+ `);
+ const restored=device(journey);
+ restored('assert.equal(state.studyDays.length,1);assert.equal(state.plan.target,2400);assert.equal(state.plan.exam,"2027-02-20");');
+ console.log('OK local dates, streak, goal, exam calendar, migration, repeated rating, skip, reload');
  A('assert.equal(state.words.length,30);assert.ok(checkedData(state));assert.ok(checkedProject(PROJECT));');
  const seed=A('JSON.stringify(seed)');
  const saved=mem(), old=JSON.parse(seed).slice(1);
@@ -101,6 +157,17 @@ async function main(){
  await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
  for(const run of [A,B])run('assert.equal(state.words.length,33);assert(!state.words.some(w=>w.word==="apple"));assert(learned(state.words.find(w=>w.word==="galaxy")));');
  console.log('OK two simulated clients, stale write retry, delete and review merge');
+ A('persist({...state,plan:Journey.updatePlan(state.plan,"2027-06-01",1000),studyDays:["2026-12-29"]})');
+ B('persist({...state,plan:Journey.updatePlan(state.plan,"",2000),studyDays:["2026-12-30"]})');
+ await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
+ for(const run of [A,B]) run('assert.equal(state.plan.exam,"2027-06-01");assert.equal(state.plan.target,2000);assert.equal(state.studyDays.join(),"2026-12-29,2026-12-30");');
+ const syncedWrites=writes;
+ await B('syncCloud(true)');await A('syncCloud(true)');
+ assert.equal(writes,syncedWrites);
+ A('persist({...state,plan:Journey.updatePlan(state.plan,"",state.plan.target)})');
+ await A('syncCloud()');await B('syncCloud()');
+ B('assert.equal(state.plan.exam,"");assert.equal(state.plan.target,2000);');
+ console.log('OK simultaneous exam and word goal edits, day union, idempotent sync and date removal');
  await edgeTest();
 }
 
