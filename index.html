@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F4FAF7">
-<title>IELTS by Toan · Từ vựng v4.3</title>
+<title>IELTS by Toan · Từ vựng v4.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
-/* IELTS by Toan · v4.3 */
+/* IELTS by Toan · v4.4 */
 :root {
   color-scheme:light;
   --bg:#f4faf7; --panel:#fff; --ink:#183632; --muted:#546e69; --faint:#677e79;
@@ -215,11 +215,6 @@ dialog form{padding:24px 27px 25px}
 #type{font-style:italic}
 #meaning{font-size:clamp(1.5rem,2.7vw,2rem);font-weight:680;letter-spacing:-.03em;line-height:1.35}
 #example{font-size:1.125rem;max-width:540px;color:var(--muted);line-height:1.6}
-.rating{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:25px}
-.rating button{background:var(--wash);color:var(--tone);border:1px solid transparent;border-radius:12px;padding:14px 5px;font-size:1rem;font-weight:650}
-.rating button:not(:disabled):hover{border-color:currentColor}
-.rating small{display:block;font-size:.875rem;font-weight:500;margin-top:3px}
-.study-foot{text-align:center;color:var(--muted);font-size:.875rem;margin-top:22px}
 
 @media(max-width:1150px){
   main{padding-inline:30px}
@@ -311,10 +306,6 @@ dialog form{padding:24px 27px 25px}
   .face{padding:70px 18px 60px}
   .front .ipa,#example{font-size:1rem}
   .flash-inner{min-height:clamp(280px,43dvh,410px)}
-  .rating{gap:7px;margin-top:18px}
-  .rating button{padding:12px 2px;font-size:.9375rem}
-  .rating small{font-size:.8125rem}
-  .study-foot{display:none}
   nav button{flex-direction:column;gap:3px;padding:5px;font-size:.8125rem}
   .card-tools{top:12px;right:12px}
 }
@@ -331,7 +322,6 @@ dialog form{padding:24px 27px 25px}
   .grid,.form-grid{grid-template-columns:1fr}
   .actions{flex-wrap:wrap}
   .stat .tile{display:none}
-  .rating{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -530,6 +520,7 @@ main{padding-top:clamp(28px,3vw,46px)}
 </style>
 <link rel="stylesheet" href="./assets/journey.css">
 <link rel="stylesheet" href="./assets/levels.css">
+<link rel="stylesheet" href="./assets/review.css">
 </head>
 <body>
 <script>
@@ -660,14 +651,14 @@ main{padding-top:clamp(28px,3vw,46px)}
         <p id="adaptiveNote" hidden>Đang dùng FSRS-6. Các mốc bên dưới chỉ để tham khảo.</p>
         <div id="levelChart">
           <div id="levelBars" role="group" aria-label="Số từ theo cấp độ. Chọn cột có từ để xem danh sách."></div>
-          <p id="levelHint" hidden>Đánh giá thẻ đầu tiên để bắt đầu ở LV1.</p>
+          <p id="levelHint" hidden>Đúng 5/5 phần của một từ để đạt LV1.</p>
         </div>
         <div id="levelSchedule" hidden>
           <table class="level-table">
             <thead><tr><th scope="col">Cấp độ nhớ</th><th scope="col">Số từ</th><th scope="col">Ôn lại sau</th></tr></thead>
             <tbody id="levelRows"></tbody>
           </table>
-          <p id="levelRules">Lần đầu đánh giá, thẻ vào LV1. Khi đến hạn, chọn <b>Tốt</b> hoặc <b>Dễ</b> để lên một cấp, <b>Khó</b> để giữ cấp, <b>Quên</b> để về LV1. Ôn sớm không tăng cấp. Thẻ Master được ôn mỗi tháng.</p>
+          <p id="levelRules">Hoàn thành đúng <b>5/5 phần</b> của một từ để tăng một cấp, tối đa LV7. Sai hoặc bỏ qua dù chỉ một phần thì từ đó giữ nguyên cấp và lịch ôn. Xem flashcard không làm thay đổi cấp.</p>
         </div>
       </section>
       <div class="section-title">
@@ -694,7 +685,9 @@ main{padding-top:clamp(28px,3vw,46px)}
     <div class="empty" id="emptyWords" hidden><i data-icon="book"></i><h2 id="emptyHeading"></h2><button class="btn secondary" id="emptyAction"></button></div>
   </section>
   <section id="study" class="study" hidden>
-    <div class="study-head"><button class="quiet" id="backHome">Trang chủ</button><h2 id="studyTitle">Ôn tập</h2><button class="quiet" id="skip">Bỏ qua</button></div>
+    <div id="workout" hidden></div>
+    <div id="classicStudy" hidden>
+    <div class="study-head"><button class="quiet" id="backHome">Trang chủ</button><h2 id="studyTitle">Ôn tập</h2><button class="quiet" id="skip">Tiếp theo</button></div>
     <div class="study-progress" id="sessionProgress"><div class="track"><span id="sessionBar"></span></div><span id="counter" aria-live="polite"></span></div>
     <div id="studyContent">
       <div class="flash-wrap">
@@ -708,21 +701,29 @@ main{padding-top:clamp(28px,3vw,46px)}
         <span class="hint" id="flipHint">Chạm để lật thẻ</span>
       </div>
       <div id="credit" hidden></div><div id="sources" hidden></div>
-      <div class="rating" id="ratings">
-        <button class="rose" data-rate="0">Quên<small>10 phút</small></button>
-        <button class="amber" data-rate="1">Khó<small>1 ngày</small></button>
-        <button class="jade" data-rate="2">Tốt<small>3 ngày</small></button>
-        <button class="blue" data-rate="3">Dễ<small>7 ngày</small></button>
+      <div class="pr-actions flash-actions">
+        <button type="button" class="btn secondary" id="flipAction">Lật thẻ</button>
+        <button type="button" class="btn primary" id="testWord">Ôn 5 phần</button>
       </div>
-      <div class="study-foot" id="studyHint">Phím cách để lật thẻ · Phím 1–4 để đánh giá</div>
       <div id="fsrsInfo"></div>
     </div>
     <div class="empty" id="complete" hidden>
       <i data-icon="check"></i><h2 id="completeTitle"></h2><p id="completeText"></p>
       <button class="btn primary" id="finish">Về trang chủ</button>
     </div>
+    </div>
   </section>
 </main>
+<dialog id="quitPractice" aria-labelledby="quitTitle">
+  <form method="dialog">
+    <h2 id="quitTitle">Dừng lượt ôn?</h2>
+    <p class="explain">Các từ đã hoàn thành đủ 5 phần đã được lưu. Kết quả của những từ đang làm dở sẽ bị bỏ.</p>
+    <div class="modal-foot">
+      <button class="btn secondary" type="button" id="leavePractice">Dừng lượt</button>
+      <button class="btn primary" type="button" id="keepGoing" autofocus>Làm tiếp</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="planEditor" aria-labelledby="planTitle">
   <form id="planForm" novalidate>
     <div class="modal-title">
@@ -736,7 +737,7 @@ main{padding-top:clamp(28px,3vw,46px)}
     </div>
     <label class="field" for="goalInput">Mục tiêu số từ đã học
       <input id="goalInput" type="number" min="1" step="1" max="999999" required inputmode="numeric" aria-describedby="wordNote">
-      <small id="wordNote">Mỗi thẻ được tính một lần sau khi bạn đánh giá, kể cả khi ôn lại nhiều lần.</small>
+      <small id="wordNote">Mỗi từ đạt LV1 trở lên được tính một lần, kể cả khi ôn lại nhiều lần.</small>
     </label>
     <div id="planPreview" role="status"></div>
     <p id="planError" class="error" role="alert" hidden></p>
@@ -762,6 +763,7 @@ main{padding-top:clamp(28px,3vw,46px)}
       <label class="field">Từ loại<span class="select-wrap"><select name="type" id="typeInput">
         <option value="">Chọn từ loại</option><option>noun</option><option>verb</option><option>adjective</option><option>adverb</option><option>interjection</option><option>preposition</option><option>conjunction</option><option>pronoun</option><option>determiner</option><option>phrasal verb</option><option>collocation</option><option>idiom</option><option>phrase</option>
       </select><i data-icon="down"></i></span></label>
+      <label class="field full">Định nghĩa tiếng Anh<input id="definitionInput" name="definition" maxlength="320" lang="en" placeholder="Gợi ý khi làm bài đoán từ"></label>
       <label class="field full">Câu ví dụ<textarea id="exampleInput" name="example" maxlength="500" rows="2" placeholder="We need to tackle this problem together." lang="en"></textarea></label>
       <label class="field full">Từ đồng nghĩa / liên quan<input id="synInput" name="synonyms" maxlength="240" placeholder="address, deal with" lang="en"></label>
     </div>
@@ -813,18 +815,18 @@ main{padding-top:clamp(28px,3vw,46px)}
           <option value="fsrs">FSRS-6 thích ứng</option>
         </select><i data-icon="down"></i></span>
       </label>
-      <p class="small" id="scheduleNote">Mỗi cấp có một mốc ôn, từ 2 giờ đến 1 tháng. Các lịch đã hẹn vẫn được giữ đến lần đánh giá tiếp theo.</p>
+      <p class="small" id="scheduleNote">Mỗi cấp có một mốc ôn, từ 2 giờ đến 1 tháng. Các lịch đã hẹn vẫn được giữ đến lần đạt 5/5 tiếp theo.</p>
       <div id="adaptivePrefs" hidden>
         <label for="retention" class="line"><span>Mục tiêu ghi nhớ</span><b id="retentionText">90%</b></label>
         <input type="range" min="80" max="97" step="1" value="90" id="retention">
-        <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng ở lần đánh giá tiếp theo.</p>
+        <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng ở lần đạt 5/5 tiếp theo.</p>
       </div>
       <label class="check"><input type="checkbox" id="autoplay">Tự phát âm mỗi khi sang thẻ mới</label>
       <label class="field">Giọng đọc<span class="select-wrap"><select id="accent"><option value="en-GB">Anh – Anh</option><option value="en-US">Anh – Mỹ</option></select><i data-icon="down"></i></span></label>
       <label class="check"><input type="checkbox" id="images">Tự tìm ảnh trên Wikimedia Commons</label>
       <p id="scanNote">Ảnh được kiểm tra trên thiết bị. Lần đầu lọc ảnh mới cần tải khoảng 7 MB. Nếu không tìm được ảnh phù hợp, thẻ sẽ để trống phần ảnh.</p>
       <label class="check"><input type="checkbox" id="onlineLookup">Tra cứu trực tuyến và dùng AI khi có kết nối</label>
-      <p class="small">Khi tạo thẻ, từ và chủ đề có thể được gửi tới hàm AI của bạn, Free Dictionary, Wiktionary, Tatoeba, MyMemory và Wikimedia. Khi chọn ảnh, hàm AI có thể nhận cả câu ví dụ. Tránh nhập thông tin riêng tư.</p>
+      <p class="small">Khi tra từ, ứng dụng có thể gửi từ và chủ đề đến dịch vụ từ điển, dịch, ảnh hoặc AI. Khi ôn tập, AI có thể nhận từ, nghĩa, từ loại, cấp độ và câu trước để tạo đề mới. Tránh nhập thông tin riêng tư.</p>
       <button class="btn primary" id="saveOptions">Lưu cài đặt</button>
     </div>
   </div>
@@ -832,6 +834,9 @@ main{padding-top:clamp(28px,3vw,46px)}
 
 <script src="./assets/journey.js"></script>
 <script src="./assets/levels.js"></script>
+<script src="./assets/review-bank.js"></script>
+<script src="./assets/exercises.js"></script>
+<script src="./assets/review.js"></script>
 <script>
 "use strict";
 
@@ -1013,12 +1018,6 @@ const FSRS = (() => {
   }
   return {rate,choices,memory,interval};
 })();
-function fsrsLabel(ms) {
-  if(ms===330000) return '5p 30s';
-  return ms<DAY?Math.round(ms/60000)+' phút':Math.round(ms/DAY)+' ngày';
-}
-
-
 const baseKey='ielts-toan-v4';
 const guestKey=baseKey+':guest';
 let KEY=guestKey;
@@ -1152,7 +1151,7 @@ function mergeStates(left,right) {
   }
   const custom=Array.from(new Map([...(right.custom||[]),...(left.custom||[])].map(v=>[slug(v),v])).values());
   words.sort((a,b)=>(b.created||0)-(a.created||0));
-  return {words,progress,custom,removed,...Journey.merge(left,right),...MemoryLevels.mergeSetting(left,right)};
+  return {words,progress,custom,removed,...Journey.merge(left,right),...MemoryLevels.mergeSetting(left,right),...Exercises.mergeLog(words,left,right)};
 }
 const ready=w=>!w.pending&&!!w.meaning.trim();
 const isDue=w=>ready(w)&&(!state.progress[w.id]||state.progress[w.id].due<=Date.now());
@@ -1190,7 +1189,7 @@ function show(nextView) {
     if(current) $(nav).setAttribute('aria-current','page'); else $(nav).removeAttribute('aria-current');
   }
   if(changed) { dismiss(); window.scrollTo(0,0); }
-  if(view!=='study') { session=null; stopVoice(); }
+  if(view!=='study') { Practice.reset();session=null;stopVoice(); }
 }
 function summary() {
   const studied=state.words.filter(learned).length;
@@ -1265,7 +1264,7 @@ function renderWords() {
     const row=el('div','word-row'); row.dataset.id=w.id;
     const term=el('button','term');
     term.type='button';term.title=w.pending?'Tra lại từ':'Học thẻ này';
-    term.onclick=()=>{if(w.pending){home();createSmart(w.word,true,w.id);}else begin(null,w.id);};
+    term.onclick=()=>{if(w.pending){home();createSmart(w.word,true,w.id);}else openFlashcards([w.id],w.deck,w.id);};
     const word=el('strong','',w.word); word.lang='en'; term.append(word);
     if(w.ipa) term.append(el('small','ipa',w.ipa));
     const deck=el('span','deck-label '+d.color);
@@ -1307,8 +1306,8 @@ function renderWords() {
     };
   }
 }
-$('brand').onclick=$('navHome').onclick=home;
-$('navWords').onclick=()=>openList();
+$('brand').onclick=$('navHome').onclick=()=>Practice.leave(home);
+$('navWords').onclick=()=>Practice.leave(()=>openList());
 $('homeAdd').onclick=()=>{openEditor();$('termInput').value=$('newTerm').value.trim();};
 $('addWord').onclick=()=>openEditor(null,$('filterDeck').value);
 $('filterDeck').onchange=$('filterLevel').onchange=renderWords;
@@ -1329,6 +1328,7 @@ function openEditor(word=null,deck='') {
   $('newDeckField').hidden=true;$('photoOptions').open=false;
   $('rebuild').disabled=false;$('rebuildText').textContent=word?'Tự điền lại':'Tự điền';
   photoEditor(word);
+  $('definitionInput').value=word?(word.definition||Exercises.localSense(word)?.definition||''):'';
   editingId=word?.id??null;
   $('formTitle').textContent=word?'Sửa từ vựng':'Thêm từ vựng';
   $('submitForm').textContent=word?'Lưu thay đổi':'Thêm từ';
@@ -1359,7 +1359,7 @@ function focusRow(id) {
 }
 form.onsubmit=async event=>{
   event.preventDefault();
-  const record=Object.fromEntries(fields.map(k=>[k,form.elements.namedItem(k).value.trim()]));
+  const record=Object.fromEntries([...fields,'definition'].map(k=>[k,form.elements.namedItem(k).value.trim()]));
   if(!record.word) return formError('Hãy nhập từ hoặc cụm từ tiếng Anh.',$('termInput'));
   if($('submitForm').disabled||$('rebuild').disabled)return;
   const epoch=editEpoch,marker=KEY,original=record.word;
@@ -1392,7 +1392,10 @@ form.onsubmit=async event=>{
   if(editingId&&!previous) return formError('Từ này không còn trong danh sách.');
   const updated={...previous,id:editingId??makeId(),...record,edited:Date.now(),created:previous?.created??(previous?0:Date.now()),
     hiddenPhoto:$('hidePhoto').checked,picture:textLimit($('pictureInput').value,80)||record.word,pending:false,source:'manual'};
-  if(previous?.word!==updated.word){delete updated.dictionary;delete updated.exampleRef;}
+  if(previous?.word!==updated.word){
+    delete updated.dictionary;delete updated.exampleRef;
+    if(previous&&record.definition===(previous.definition||Exercises.localSense(previous)?.definition))updated.definition='';
+  }
   if(previous?.example!==updated.example)delete updated.exampleRef;
   if(previous?.word!==updated.word||updated.picture!==(previous?.picture||previous?.word)){
     delete updated.photo;delete updated.photoTime;missedImages.delete(updated.id);
@@ -1442,10 +1445,11 @@ $('deleteForm').onsubmit=event=>{
   const index=state.words.findIndex(w=>w.id===deletingId);
   if(index<0) {deletion.close();return;}
   const removed=state.words[index];
-  const oldRating=state.progress[removed.id];
+  const oldRating=state.progress[removed.id],lastQuiz=state.examLog?.[removed.id];
   const nextAt=Math.max(0,Array.from($('words').children).findIndex(n=>n.dataset.id===removed.id));
   const progress={...state.progress}; delete progress[removed.id];
-  const error=persist({...state,words:state.words.filter(w=>w.id!==removed.id),progress,removed:{...state.removed,[removed.id]:Math.max(Date.now(),removed.edited||0)}});
+  const examLog={...state.examLog};delete examLog[removed.id];
+  const error=persist({...state,words:state.words.filter(w=>w.id!==removed.id),progress,examLog,removed:{...state.removed,[removed.id]:Math.max(Date.now(),removed.edited||0)}});
   if(error) { $('deleteError').hidden=false; $('deleteError').textContent=error; return; }
   deletion.close();
   refresh();renderRecent();
@@ -1457,7 +1461,9 @@ $('deleteForm').onsubmit=event=>{
     restored.splice(index,0,{...removed,edited:Math.max(Date.now(),(state.removed[removed.id]||0)+1)});
     const ratings={...state.progress};
     if(oldRating) ratings[removed.id]=oldRating;
-    const failure=persist({...state,words:restored,progress:ratings});
+    const examLog={...state.examLog};
+    if(lastQuiz)examLog[removed.id]=lastQuiz;
+    const failure=persist({...state,words:restored,progress:ratings,examLog});
     if(failure) return toast(failure);
     refresh(); renderRecent();focusRow(removed.id); toast('Đã khôi phục “'+removed.word+'”.');
   });
@@ -1470,48 +1476,27 @@ function currentWord() {
   const id=session.ids[session.pos];
   return state.words.find(w=>w.id===id);
 }
-function begin(deck=null,single=null) {
-  const list=single ? state.words.filter(w=>w.id===single&&ready(w)) : deck ? state.words.filter(w=>w.deck===deck&&ready(w)) :
-    [...state.words.filter(w=>learned(w)&&isDue(w)), ...state.words.filter(w=>!learned(w)&&ready(w))];
-  if(!list.length&&!state.words.length) {openEditor();return;}
-  if(!list.length&&!state.words.some(ready)){openList();toast('Tra lại hoặc điền nghĩa để bắt đầu học.');return;}
+function begin(deck='',single=null) {
+  Practice.open(deck||'',single);
+}
+function openFlashcards(ids,deck='',single=null) {
+  Practice.reset();
+  if(!ids.length)return begin(deck,single);
   stopVoice();
-  session={ids:list.map(w=>w.id),pos:0,skipped:0};
-  $('studyTitle').textContent=single?deckOf(list[0].deck).name:deck?deckOf(deck).name:'Ôn tập hôm nay';
-  show('study');
-  summary();
-  nextCard();
+  session={ids,pos:0,deck};
+  $('workout').hidden=true;
+  $('classicStudy').hidden=false;
+  $('studyTitle').textContent=deckOf(deck)?.name||'Thẻ ghi nhớ';
+  show('study');summary();nextCard();
 }
 function flip(on) {
-  if(on&&currentWord()) paintRatingChoices(currentWord());
+  $('flipAction').textContent=on?'Lật lại':'Lật thẻ';
   flipped=on;$('credit').hidden=!on||$('studyImage').hidden;$('sources').hidden=!on||!$('sources').childElementCount;
   $('flash').classList.toggle('flipped',on);
   $('front').setAttribute('aria-hidden',String(on));
   $('back').setAttribute('aria-hidden',String(!on));
   $('flip').setAttribute('aria-label',on?'Lật lại mặt trước':'Lật thẻ xem nghĩa');
   $('flipHint').textContent=on?'Chạm để lật lại':'Chạm để lật thẻ';
-  document.querySelectorAll('[data-rate]').forEach(b=>b.disabled=!on);
-}
-function plansFor(w,now=Date.now()) {
-  const old=state.progress[w.id],plans=FSRS.choices(old,now,options.retention/100);
-  return MemoryLevels.method(state)==='fsrs' ? plans : plans.map(plan=>MemoryLevels.schedule(old,plan));
-}
-function paintRatingChoices(word) {
-  const now=Date.now(),plans=plansFor(word,now),old=state.progress[word.id];
-  const adaptive=MemoryLevels.method(state)==='fsrs', early=old&&old.due>now;
-  const n=MemoryLevels.of(old), current=n?MemoryLevels.label(n):'Chưa học';
-  document.querySelectorAll('[data-rate] small').forEach((node,i)=>{
-    const plan=plans[i];
-    if(adaptive) node.textContent=fsrsLabel(plan.delay);
-    else if(early&&i>0) node.textContent='Giữ lịch';
-    else node.replaceChildren(el('span','rating-level','LV'+plan.level),
-      document.createTextNode(MemoryLevels.levels[plan.level-1].period));
-  });
-  const note=adaptive?'FSRS-6 · Mục tiêu ghi nhớ '+options.retention+'%' :
-    !old?'Lần đầu đánh giá sẽ vào LV1.' :
-    early?'Ôn sớm · Giữ lịch '+new Date(old.due).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' nếu còn nhớ.' :
-    n===7?'Duy trì Master mỗi tháng.':'Chọn Tốt hoặc Dễ để lên LV'+(n+1)+'.';
-  $('fsrsInfo').textContent=current+' · '+note;
 }
 function paintCard() {
   const word=currentWord();
@@ -1522,7 +1507,8 @@ function paintCard() {
     $(key).textContent=value&&key==='synonyms'?'Từ liên quan: '+value:value;
   }
   $('word').classList.toggle('long',word.word.length>18);
-  paintRatingChoices(word);
+  const level=MemoryLevels.of(state.progress[word.id]);
+  $('fsrsInfo').textContent=(level?MemoryLevels.label(level):'Chưa học')+' · Xem thẻ không thay đổi cấp độ.';
   paintPhoto(word);renderSources(word);
 }
 function nextCard() {
@@ -1531,8 +1517,8 @@ function nextCard() {
   for(const id of ['skip','sessionProgress','studyContent']) $(id).hidden=!hasCard;
   if(!hasCard) {
     const n=session.ids.length;
-    $('completeTitle').textContent=n?'Hoàn thành buổi học!':'Bạn đã ôn hết từ đến hạn!';
-    $('completeText').textContent=n?'Đã đánh giá '+(n-session.skipped)+' từ'+(session.skipped?', bỏ qua '+session.skipped+' từ':'')+'.':'Bạn có thể chọn một bộ từ trên trang chủ để luyện thêm.';
+    $('completeTitle').textContent='Đã xem hết thẻ';
+    $('completeText').textContent='Bạn đã xem '+n+' thẻ. Đúng cả 5 phần ôn tập để lên cấp.';
     $('finish').focus({preventScroll:true});
     return;
   }
@@ -1547,44 +1533,23 @@ function nextCard() {
   $('flash').style.removeProperty('transition');
   $('flip').focus({preventScroll:true});
 }
-function advance(rating=null) {
-  const w=currentWord();
-  if(!w||editor.open||deletion.open) return;
-  if(rating===null) session.skipped++;
-  else {
-    if(!flipped) return;
-    const prevLevel=MemoryLevels.of(state.progress[w.id]);
-    const p=plansFor(w)[rating];
-    const studyDays=Journey.record(state,p);
-    const newDay=studyDays.length>state.studyDays.length;
-    const reached=!learned(w)&&state.words.filter(learned).length+1===state.plan.target;
-    const failure=persist({...state,progress:{...state.progress,[w.id]:p},studyDays});
-    if(failure) return toast(failure);
-    if(reached) toast('Đạt mục tiêu '+state.plan.target.toLocaleString('vi-VN')+' từ rồi!');
-    else if(p.level===7&&prevLevel===6) toast('“'+w.word+'” đã lên Master! Hẹn ôn lại sau 1 tháng.');
-    else if(newDay) {
-      const count=Journey.streak(new Set(studyDays),Journey.dayKey(new Date(p.lastReview)));
-      toast(count===1?'Đã học hôm nay! Hẹn bạn ngày mai.':'Bạn đã học '+count+' ngày liên tiếp!');
-    }
-  }
-  stopVoice(); session.pos++; summary(); nextCard();
+function advance() {
+  if(!currentWord()||editor.open||deletion.open)return;
+  stopVoice();session.pos++;nextCard();
 }
-
 $('speak').onclick=()=>pronounce(currentWord()?.word);
 $('editCard').onclick=()=>{const w=currentWord();if(w) openEditor(w);};
-$('skip').onclick=()=>advance();
-$('flip').onclick=()=>flip(!flipped);
-$('navReview').onclick=$('reviewBtn').onclick=()=>begin();
+$('skip').onclick=advance;
+$('flip').onclick=$('flipAction').onclick=()=>flip(!flipped);
+$('testWord').onclick=()=>{const w=currentWord();if(w)begin('',w.id);};
+$('navReview').onclick=$('reviewBtn').onclick=()=>{if(!Practice.active())begin();};
 $('backHome').onclick=$('finish').onclick=home;
-document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>advance(Number(b.dataset.rate)));
 document.addEventListener('keydown',e=>{
   if(view!=='study'||!currentWord()||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||
      editor.open||deletion.open||$('settings').open||e.target.closest('input,textarea,select')) return;
   if(e.code==='Space' && (!e.target.closest('button')||e.target.closest('#flip'))) {
-    e.preventDefault(); flip(!flipped);
-  } else if(['1','2','3','4'].includes(e.key)) {
-    e.preventDefault(); advance(Number(e.key)-1);
-  }
+    e.preventDefault();flip(!flipped);
+  } else if(e.code==='ArrowRight'){e.preventDefault();advance();}
 });
 window.addEventListener('storage',e=>{
   if(e.key===THEME) setTheme(e.newValue==='true');
@@ -1833,7 +1798,6 @@ setInterval(()=>{
   if(document.hidden)return;
   if(auth)syncCloud();
   if(view==='home')summary();
-  if(view==='study'&&currentWord())paintRatingChoices(currentWord());
 },30000);
 
 
@@ -2205,7 +2169,7 @@ const bankRows=[
 ];
 for(const [word,ipa,type,meaning,example,synonyms,topic,picture] of bankRows)
   localBank.set(word,{word,ipa:'/'+ipa+'/',type,meaning,example,synonyms,topic,picture,source:'local'});
-localBank.set('urbanization',{...localBank.get('urbanisation'),example:'Rapid urbanization can increase demand for housing.'});
+localBank.set('urbanization',{...localBank.get('urbanisation'),word:'urbanization',example:'Rapid urbanization can increase demand for housing.'});
 
 
 let quickBusy=false, recentId=null;
@@ -2567,7 +2531,7 @@ function coerceEntry(data,term){
   const pos=Array.from($('typeInput').options).find(o=>o.value===type)?.value||(term.includes(' ')?'phrase':'');
   const topic=topicDef(safeTopic(data.topic)?data.topic:topicGuess(term,data.definition||'')[0]);
   const picked={word:term,deck:topic.id,type:pos,meaning:textLimit(data.meaning,240),ipa:textLimit(data.ipa,130),
-    example:textLimit(data.example,500),synonyms:textLimit(data.synonyms,240),picture:textLimit((data.source==='local'?cues[headword(term)]:null)||data.picture||term,85),
+    definition:textLimit(data.definition,320),example:textLimit(data.example,500),synonyms:textLimit(data.synonyms,240),picture:textLimit((data.source==='local'?cues[headword(term)]:null)||data.picture||term,85),
     source:data.source||'dictionary',dictionary:!!data.dictionary,exampleRef:data.exampleRef||null,pending:false};
   if(validPhoto(data.photo)){picked.photo=data.photo;picked.photoTime=Date.now();}
   return {topic,picked};
@@ -2756,6 +2720,7 @@ $('rebuild').onclick=async()=>{
     if(!data?.meaning)return formError('Chưa tra được từ này. Hãy kiểm tra kết nối hoặc nhập nghĩa tiếng Việt.');
     const {topic,picked}=coerceEntry(data,word);
     for(const k of fields)if(k!=='deck'&&picked[k])form.elements.namedItem(k).value=picked[k];
+    $('definitionInput').value=picked.definition||Exercises.localSense(picked)?.definition||'';
     if(!deckOf(topic.id))setNewDeck(topic.name);
     else{$('deckInput').value=topic.id;$('newDeckField').hidden=true;}
     $('pictureInput').value=picked.picture;
@@ -2884,7 +2849,7 @@ function stopVoice(){
   if(playing) {playing.pause();playing=null;}
   if('speechSynthesis'in window)try{speechSynthesis.cancel();}catch{}
 }
-function pronounce(term,automatic=false){
+function pronounce(term,automatic=false,rate=.9){
   if(!term)return;
   stopVoice();
   const id=voiceEpoch, name=clean(term), accent=options.accent;
@@ -2909,7 +2874,7 @@ function pronounce(term,automatic=false){
       }
       if(voiceEpoch!==id)return;
       if(!url)return warnVoice();
-      const sound=new Audio(url);playing=sound;
+      const sound=new Audio(url);playing=sound;sound.playbackRate=rate<.9 ? .75 : 1;
       sound.onended=()=>{if(playing===sound)playing=null;};
       await sound.play();
     }catch{warnVoice();}
@@ -2920,7 +2885,7 @@ function pronounce(term,automatic=false){
     const best=english.find(v=>v.lang.toLowerCase().replace('_','-')===accent.toLowerCase())||english[0];
     if(!best&&Object.hasOwn(backupSpeech,name))return recorded();
     const speech=new SpeechSynthesisUtterance(term);
-    speech.lang=accent;speech.rate=.9;
+    speech.lang=accent;speech.rate=rate;
     if(best)speech.voice=best;
     let watchdog=setTimeout(()=>{
       if(id===voiceEpoch){speechSynthesis.cancel();recorded();}

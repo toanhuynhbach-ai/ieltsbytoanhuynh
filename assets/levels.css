@@ -80,13 +80,6 @@
 .memory-badge {display:flex;align-items:center;gap:6px;width:fit-content;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px;white-space:nowrap}
 .memory-badge::before {content:"";width:8px;height:8px;flex:none;background:var(--level-color);border-radius:50%}
 #reviewMode {font-size:.94rem}
-.rating-level::after {content:" · "}
-@media (max-width:440px) {
-  .rating-level {display:block;margin-bottom:1px}
-  .rating-level::after {content:none}
-  #ratings small {line-height:1.4}
-  #ratings button {display:flex;align-items:center;flex-direction:column}
-}
 #adaptivePrefs[hidden] {display:none}
 @container (max-width:680px) {
   .level-prefix {display:none}

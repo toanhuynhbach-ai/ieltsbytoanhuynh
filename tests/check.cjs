@@ -1,7 +1,7 @@
 /* Run with node tests/check.cjs from the project root. No keys required. */
 const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const dir=path.resolve(__dirname,'..');
-const js=['journey','levels'].map(file=>fs.readFileSync(path.join(dir,'assets/'+file+'.js'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+const js=['journey','levels','review-bank','exercises','review'].map(file=>fs.readFileSync(path.join(dir,'assets/'+file+'.js'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
 const edge=fs.readFileSync(path.join(dir,'supabase/functions/ielts-card/index.js'),'utf8');
 const mem=()=>{const data=new Map();return {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};};
 function box(){
@@ -21,6 +21,15 @@ function device(localStorage=mem()) {
   window:{addEventListener(){},scrollTo(){},crypto:require('node:crypto').webcrypto},navigator:{onLine:false},
   URL,URLSearchParams,AbortController,fetch:stubRest,Response,assert,...mockClock});
  vm.runInContext(js,ctx);
+ vm.runInContext(`
+   function quizTest(w,at=Date.now(),miss=-1) {
+     const item=Exercises.entry(w,state);
+     item.marks.fill(true);
+     if(miss>=0)item.marks[miss]=false;
+     Exercises.fallback(item);
+     return Exercises.grade(item,state,at);
+   }
+ `,ctx);
  return expr=>vm.runInContext(expr,ctx);
 }
 let cloud=null, writes=0,forceRace=false;
@@ -83,9 +92,10 @@ async function main(){
   assert.equal(Journey.merge(both,{plan:cleared}).plan.exam,'');
   assert.equal(Journey.merge({plan:cleared},both).plan.exam,'');
   options.auto=false;options.images=false;
-  begin();advance();home();assert.equal(state.studyDays.length,0);
-  begin(null,'0-0');flip(true);advance(2);home();
-  begin(null,'0-0');flip(true);advance(3);home();
+  openFlashcards(['0-0']);flip(true);advance();home();assert.equal(state.studyDays.length,0);
+  assert.equal(Object.keys(state.progress).length,0);
+  for(let n=0;n<2;n++)assert.equal(persist(quizTest(state.words[0]).next),'');
+  home();
   assert.equal(state.studyDays.length,1);
   assert.equal($('goalStudied').textContent,'1');
   assert.equal($('streakDays').textContent,'1');
@@ -94,7 +104,7 @@ async function main(){
  `);
  const restored=device(journey);
  restored('assert.equal(state.studyDays.length,1);assert.equal(state.plan.target,2400);assert.equal(state.plan.exam,"2027-02-20");');
- console.log('OK local dates, streak, goal, exam calendar, migration, repeated rating, skip, reload');
+ console.log('OK local dates, streak, goal, exam calendar, migration, repeated quizzes, non-graded flashcard, reload');
  const reviewStorage=mem();
  const L=device(reviewStorage);
  L(`
@@ -113,37 +123,88 @@ async function main(){
   assert.equal(legacy.map(MemoryLevels.of).join(),'1,2,3,4,4,5,5,6,6,7,7');
   assert(legacy.every(p=>p.due===start&&!p.level));
   const word=state.words[0];
-  const firstPlans=plansFor(word,start);
-  assert(firstPlans.every(p=>p.level===1&&p.due===start+2*hour&&p.reviews===1));
-  const saveProgress=p=>assert.equal(persist({...state,progress:{[word.id]:p}}),'');
-  saveProgress(firstPlans[3]);
-  const practice=plansFor(word,start+hour);
-  assert(practice.slice(1).every(p=>p.level===1&&p.due===start+2*hour));
-  saveProgress(practice[2]);
-  for(let goal=2;goal<=7;goal++) {
+  const bands=['B1','B1','B1','B2','B2','C1','C1','C2'];
+  const unfinished=Exercises.entry(word,state);
+  assert.throws(()=>Exercises.grade(unfinished,state,start));
+  unfinished.marks=new Array(5);
+  assert.throws(()=>Exercises.grade(unfinished,state,start));
+  const skipped=Exercises.entry(word,state);
+  skipped.marks.fill(false);skipped.attempted=false;Exercises.fallback(skipped);
+  assert.equal(Exercises.grade(skipped,state,start).next.studyDays.length,0);
+  const failed=quizTest(word,start,2);
+  assert.equal(failed.score,4);assert.equal(failed.level,0);
+  assert.equal(failed.next.progress[word.id],undefined);
+  assert.equal(persist(failed.next),'');
+  assert.equal(MemoryLevels.counts(state)[0],30);
+  assert.equal(state.examLog[word.id].score,4);
+  assert.equal(state.studyDays.length,1);
+  for(let n=0;n<=7;n++) {
     const last=state.progress[word.id];
-    assert.equal(plansFor(word,last.due-1)[3].level,goal-1);
-    const plans=plansFor(word,last.due);
-    assert.equal(plans[0].level,1);
-    assert.equal(plans[0].delay,2*hour);
-    assert.equal(plans[1].level,goal-1);
-    assert.equal(plans[1].due,MemoryLevels.dueAt(last.due,goal-1));
-    assert(plans.slice(2).every(p=>p.level===goal&&p.due===MemoryLevels.dueAt(last.due,goal)));
-    saveProgress(plans[goal%2?3:2]);
+    const t=n<2?start+(n+1)*1000:last.due;
+    assert.equal(Exercises.entry(word,state).band,bands[n]);
+    for(let miss=0;miss<5;miss++) {
+      const result=quizTest(word,t,miss);
+      assert.equal(result.score,4);assert.equal(result.level,n);
+      assert.equal(result.pass,false);
+      assert.equal(result.next.progress[word.id],last);
+      assert.equal(result.next.examLog[word.id].marks[miss],false);
+    }
+    const success=quizTest(word,t);
+    const goal=Math.min(n+1,7);
+    assert(success.pass);assert.equal(success.score,5);
+    assert.equal(success.level,goal);assert.equal(success.before,n);
+    assert.notEqual(success.next.examLog[word.id].line,state.examLog[word.id].line);
+    assert.equal(persist(success.next),'');
+    assert.equal(state.progress[word.id].reviews,n+1);
+    assert.equal(state.progress[word.id].due,MemoryLevels.dueAt(t,goal));
     assert.equal(MemoryLevels.counts(state)[goal],1);
-    assert.equal(MemoryLevels.counts(state)[goal-1],0);
+    assert.equal(MemoryLevels.counts(state)[0],29);
   }
   const master=state.progress[word.id];
-  const repeat=plansFor(word,master.due);
-  assert(repeat.slice(1).every(p=>p.level===7&&p.due===MemoryLevels.dueAt(master.due,7)));
-  assert.equal(repeat[0].level,1);
-  assert.equal(repeat[0].delay,2*hour);
+  const str=Exercises.norm("   I'LL    COME   ");
+  assert.equal(str,"i'll come");
+  assert.equal(Exercises.mask('We look forward to this trip.','look forward to'),'We ~ this trip.');
+  assert.equal(Exercises.mask('The car was parked by another car.','car'),'');
+  assert.equal(Exercises.mask('The card is missing.','car'),'');
+  for(const [key,w] of localBank) {
+    assert(ReviewBank.has(key),key);
+    assert.equal(Exercises.clue(w),ReviewBank.get(key).definition,key);
+    const material=Exercises.entry(w,state);
+    let lastLine='';
+    for(let i=0;i<=7;i++){
+      const variant={...material,attempt:i+1,band:bands[i],previous:lastLine};
+      Exercises.fallback(variant);
+      assert.notEqual(variant.line,lastLine,key);
+      assert.equal(variant.line.split('~').length,2,key);
+      lastLine=variant.line;
+    }
+    for(const s of ReviewBank.get(key).lines)assert.equal(s.split('~').length,2,key);
+    Exercises.fallback(material);
+    assert.equal(material.line.split('~').length,2);
+    for(const k of ['word','meaning']){
+      const choices=Exercises.alternatives(w,state.words,k,material);
+      assert.equal(new Set(choices.map(Exercises.norm)).size,4,key);
+      assert(choices.includes(w[k]));
+    }
+  }
+  assert.equal([...ReviewBank.entries()].filter(([k])=>k!=='urbanization').reduce((n,[k,v])=>n+v.lines.length,0),348);
+  const q=Exercises.entry(word,state);
+  const ai={word:word.word,definition:'Important enough to be noticed.',sentence:'There was a ____ fall in farm incomes during the drought.',distractors:['wooden','friendly','edible']};
+  assert(Exercises.accept(q,ai,'AI'));
+  assert.equal(Exercises.alternatives(word,state.words,'word',q).sort().join(),[word.word,...ai.distractors].sort().join());
+  q.previous=q.line;
+  assert(!Exercises.accept(q,ai,'AI'));
+  assert(!Exercises.accept(q,{...ai,sentence:'This ____ sentence has two ____ blank spaces.'},'AI'));
+  assert(!Exercises.accept(q,{...ai,sentence:'A significant event had a ____ impact.'},'AI'));
+  q.gapLocked=true;
+  assert(!Exercises.accept(q,{...ai,sentence:'Sales took a ____ hit during the drought.'},'AI'));
+  console.log('OK five independent marks, zero through Master, incomplete attempts, bank, definitions, four choices, AI response validation');
   const unchanged=JSON.stringify(state.progress);
   const fsrsMode={reviewMode:{method:'fsrs',edited:40}};
   const levelsMode={reviewMode:{method:'levels',edited:41}};
   assert.equal(persist({...state,...fsrsMode}),'');
   assert.equal(JSON.stringify(state.progress),unchanged);
-  assert.equal(JSON.stringify(plansFor(word,master.due)),JSON.stringify(FSRS.choices(master,master.due,.9)));
+  assert.equal(quizTest(word,master.due).next.progress[word.id].due,FSRS.choices(master,master.due,.9)[2].due);
   assert.equal(MemoryLevels.method(mergeStates(state,{...state,...levelsMode})),'levels');
   assert.equal(MemoryLevels.method(mergeStates({...state,...levelsMode},state)),'levels');
   assert.equal(MemoryLevels.method(mergeStates(initial(),state)),'fsrs');
@@ -168,7 +229,7 @@ async function main(){
  old[0].meaning='Edited';old.push({...old[0],id:'u-abc',word:'Legacy'});
  saved.setItem('ieltsbytoan-vocabulary-v1.1',JSON.stringify({words:old,progress:{'0-1':{last:2,reviews:3,due:1800000000000,interval:3}}}));
  const M=device(saved);
- M('assert.equal(state.words.length,30);assert.ok(state.removed["0-0"]);assert.equal(state.words[0].meaning,"Edited");assert.equal(state.progress["0-1"].due,1800000000000);assert.equal(state.words.at(-1).word,"Legacy");assert.equal(mergeStates(state,initial()).words.length,30);assert.equal(plansFor(state.words[0])[2].reviews,4);');
+ M('assert.equal(state.words.length,30);assert.ok(state.removed["0-0"]);assert.equal(state.words[0].meaning,"Edited");assert.equal(state.progress["0-1"].due,1800000000000);assert.equal(state.words.at(-1).word,"Legacy");assert.equal(mergeStates(state,initial()).words.length,30);assert.equal(quizTest(state.words[0]).next.progress[state.words[0].id].reviews,4);');
  console.log('OK v1.1 migration, deleted words, due date, initial content');
  A('const t=1799999977000, first=FSRS.choices(null,t,.9);assert.equal(first.map(p=>p.delay).join(","),"60000,330000,600000,691200000");assert.equal(first[2].stability,2.3065);assert.equal(first[2].stage,"learning");assert.equal(first[3].stage,"review");assert(Math.abs(FSRS.memory(2.3065,2.3065)-.9)<1e-9);');
  A('const graduate=FSRS.choices(first[2],t+600000,.9)[2];assert.equal(graduate.stage,"review");assert(graduate.interval>=2);const later=FSRS.choices(graduate,graduate.due,.90);assert(later[1].interval<later[2].interval);assert(later[2].interval<later[3].interval);assert.equal(later[0].stage,"relearning");assert.equal(later[0].lapses,1);assert.equal(later[0].delay,600000);assert(FSRS.interval(65,.95)<FSRS.interval(65,.9));');
@@ -220,7 +281,7 @@ async function main(){
  forceRace=true;await B('syncCloud(true)');await A('syncCloud(true)');
  for(const run of [A,B])run('assert.equal(state.words.length,34);assert(state.words.some(w=>w.meaning==="Update during sync"));assert(state.words.some(w=>w.word==="inflation"));assert(state.words.some(w=>w.word==="apple"));');
  A('const removed=state.words.find(w=>w.word==="apple");persist({...state,removed:{...state.removed,[removed.id]:Date.now()+2},words:state.words.filter(w=>w.id!==removed.id)});');
- B('const reviewed=state.words.find(w=>w.word==="galaxy");persist({...state,progress:{...state.progress,[reviewed.id]:plansFor(reviewed)[3]}});');
+ B('const reviewed=state.words.find(w=>w.word==="galaxy");persist(quizTest(reviewed,new Date(2026,11,29,10).getTime()).next);');
  await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
  for(const run of [A,B])run('assert.equal(state.words.length,33);assert(!state.words.some(w=>w.word==="apple"));assert(learned(state.words.find(w=>w.word==="galaxy")));');
  console.log('OK two simulated clients, stale write retry, delete and review merge');
@@ -235,12 +296,13 @@ async function main(){
  await A('syncCloud()');await B('syncCloud()');
  B('assert.equal(state.plan.exam,"");assert.equal(state.plan.target,2000);');
  console.log('OK simultaneous exam and word goal edits, day union, idempotent sync and date removal');
- A('const syncWord=state.words.find(w=>w.word==="galaxy");assert.equal(state.progress[syncWord.id].level,1);const dueAt=state.progress[syncWord.id].due;persist({...state,progress:{...state.progress,[syncWord.id]:plansFor(syncWord,dueAt)[2]}});');
+ A('const syncWord=state.words.find(w=>w.word==="galaxy");assert.equal(state.progress[syncWord.id].level,1);const dueAt=state.progress[syncWord.id].due;persist(quizTest(syncWord,dueAt).next);');
  B('persist({...state,reviewMode:{method:"fsrs",edited:Date.now()}})');
  await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
- for(const run of [A,B])run('assert.equal(MemoryLevels.method(state),"fsrs");const finalCard=state.progress[state.words.find(w=>w.word==="galaxy").id];assert.equal(finalCard.level,2);assert.equal(finalCard.due,MemoryLevels.dueAt(finalCard.lastReview,2));');
+ for(const run of [A,B])run('assert.equal(MemoryLevels.method(state),"fsrs");const finalId=state.words.find(w=>w.word==="galaxy").id;const finalCard=state.progress[finalId];assert.equal(state.examLog[finalId].attempt,2);assert.equal(state.examLog[finalId].score,5);assert.equal(finalCard.level,2);assert.equal(finalCard.due,MemoryLevels.dueAt(finalCard.lastReview,2));');
  console.log('OK level, exact review date and schedule setting merge across two simulated devices');
  await edgeTest();
+ await reviewTest();
 }
 
 async function edgeTest(){
@@ -272,5 +334,33 @@ async function edgeTest(){
  const unknown=await (await call('traiinn')).json();
  assert.equal(unknown.verified,false);assert.equal(unknown.invalid,true);assert.equal(modelCalls,1);
  console.log('OK simulated Edge: auth, validation, Vietnamese sense, Tatoeba, photo, AI topic and account restriction');
+}
+async function reviewTest(){
+ let handler,calls=0;
+ const env={SUPABASE_URL:'https://test.invalid',SUPABASE_ANON_KEY:'test'};
+ const card={word:'train',meaning:'Tàu hỏa',type:'noun',level:1,band:'B1',topic:'a trip abroad',previous:''};
+ const answer={word:'train',definition:'A set of vehicles on railway tracks.',sentence:'We waited on the platform for the last ____ home.',distractors:['book','laptop','banana']};
+ const fetch=async(url,opts)=>{
+   if(url.endsWith('/auth/v1/user'))return Response.json({id:'learner'});
+   assert.equal(url,'https://api.openai.com/v1/responses');calls++;
+   const body=JSON.parse(opts.body);
+   assert.equal(body.store,false);assert.equal(body.text.format.strict,true);
+   assert.deepEqual(JSON.parse(body.input),[card]);
+   return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({cards:[answer]})}]}]});
+ };
+ const ctx=vm.createContext({Deno:{env:{get:k=>env[k]},serve:fn=>handler=fn},AbortSignal,fetch,Response});
+ vm.runInContext(fs.readFileSync(path.join(dir,'supabase/functions/ielts-review/index.js'),'utf8'),ctx);
+ const call=(cards,auth=true)=>handler(new Request('https://test.invalid',{method:'POST',headers:auth?{Authorization:'Bearer test'}:{},body:JSON.stringify({cards})}));
+ assert.equal((await call([card],false)).status,401);
+ assert.equal((await call([{...card,band:'A1'}])).status,400);
+ assert.equal((await call(Array(5).fill(card))).status,400);
+ assert.deepEqual(await (await call([card])).json(),{cards:[]});
+ env.OPENAI_API_KEY='test';env.IELTS_AI_USER_ID='different';
+ assert.deepEqual(await (await call([card])).json(),{cards:[]});
+ assert.equal(calls,0);
+ env.IELTS_AI_USER_ID='learner';
+ assert.deepEqual(await (await call([{...card,unrelated:'not for provider'}])).json(),{cards:[answer]});
+ assert.equal(calls,1);
+ console.log('OK simulated review endpoint: auth, input constraints, allowed user only, provider request and response');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

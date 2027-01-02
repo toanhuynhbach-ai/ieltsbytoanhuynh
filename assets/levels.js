@@ -54,17 +54,6 @@ const MemoryLevels = (() => {
     return best ? {reviewMode:{method:best.method,edited:best.edited}} : {};
   }
 
-  function schedule(old,plan) {
-    const current=of(old), now=plan.lastReview;
-    const early=!!current&&old.due>now;
-    // A first rating always starts at LV1. Only a successful, due review promotes.
-    const level=!current||plan.last===0 ? 1 :
-      early||plan.last===1 ? current : Math.min(levels.length,current+1);
-    const due=early&&plan.last!==0 ? old.due : dueAt(now,level);
-    // Keep FSRS difficulty, stability and review history available for adaptive mode.
-    return {...plan,level,due,delay:due-now,interval:(due-now)/DAY_MS};
-  }
-
   function counts(data) {
     const bins=Array(levels.length+1).fill(0);
     for(const word of data.words) bins[of(data.progress[word.id])]++;
@@ -116,7 +105,7 @@ const MemoryLevels = (() => {
       $('levelHint').hidden=!!max;
       $('levelsPanel').classList.toggle('levels-empty',!max);
       $('adaptiveNote').hidden=!adaptive;
-      $('levelRules').hidden=adaptive;
+      $('levelRules').hidden=false;
       levels.forEach((item,i)=>{
         const n=i+1, count=bins[n],formatted=count.toLocaleString('vi-VN');
         const {col,bar,value}=columns[i];
@@ -134,5 +123,5 @@ const MemoryLevels = (() => {
     }
     return {render};
   }
-  return {levels,label,dueAt,of,counts,schedule,method,mergeSetting,mount};
+  return {levels,label,dueAt,of,counts,method,mergeSetting,mount};
 })();
