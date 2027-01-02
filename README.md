@@ -1,12 +1,31 @@
-# IELTS by Toan v4.2
+# IELTS by Toan v4.3
 
 [Mở IELTS by Toan trên GitHub Pages](https://toanhuynhbach-ai.github.io/ieltsbytoanhuynh/)
 
-Trang học từ vựng tiếng Anh cho người Việt có flashcard, phiên âm, phát âm tự động, ảnh minh họa và lịch ôn FSRS-6. Có thể dùng ngay trong trình duyệt. Đăng nhập tài khoản học để đồng bộ từ và tiến độ giữa các thiết bị.
+Trang học từ vựng tiếng Anh cho người Việt có flashcard, phiên âm, phát âm tự động, ảnh minh họa và lịch ôn theo 7 cấp độ hoặc FSRS-6. Có thể dùng ngay trong trình duyệt. Đăng nhập tài khoản học để đồng bộ từ và tiến độ giữa các thiết bị.
 
 ## Chạy trang web
 
 GitHub Pages đọc thư mục gốc của nhánh `main`. Khi cập nhật, giữ `index.html`, `assets/`, `photos/`, `vision/` và `NOTICE.txt` cùng cấp. Ứng dụng chạy trực tiếp, không cần bước biên dịch. Có thể chạy thử tại máy bằng `python3 -m http.server 8000` trong thư mục này, sau đó mở [localhost](http://localhost:8000/). Dùng máy chủ HTTP để trình duyệt tải được mô hình lọc ảnh.
+
+## Cấp độ từ vựng
+
+Ngay dưới ô nhập từ, chọn **Biểu đồ** để xem số từ đã học ở từng cấp hoặc **Lịch ôn** để xem bảng thời gian. Bấm cột có từ hoặc tên cấp trong bảng để mở danh sách tương ứng. Có thể kết hợp bộ lọc cấp độ với bộ từ và ô tìm kiếm.
+
+| Cấp độ | Ôn lại sau |
+| --- | --- |
+| LV1 | 2 giờ |
+| LV2 | 1 ngày |
+| LV3 | 2 ngày |
+| LV4 | 3 ngày |
+| LV5 | 5 ngày |
+| LV6 · Nhớ sâu | 8 ngày |
+| LV7 · Master | 1 tháng |
+
+- Mặc định từ chưa học chưa vào cột nào. Đánh giá lần đầu đưa thẻ vào LV1. Bỏ qua không thay đổi cấp hoặc lịch ôn.
+- Khi đến hạn, **Tốt** hoặc **Dễ** tăng một cấp, tối đa LV7. **Khó** giữ nguyên cấp và hẹn lại theo mốc của cấp đó. **Quên** đưa thẻ về LV1 và hẹn lại sau 2 giờ. Khi ôn sớm, chỉ **Quên** làm thay đổi lịch hẹn.
+- Master tiếp tục ôn mỗi tháng nếu còn nhớ. Nếu tháng sau không có ngày tương ứng, lịch rơi vào ngày cuối tháng. Ví dụ, thẻ đạt Master ngày 31/1/2027 sẽ đến hạn ngày 28/2/2027.
+- Thẻ cũ giữ nguyên ngày hẹn và được ước tính cấp từ khoảng ôn gần nhất. Mở **Cài đặt → Lịch ôn tập** để chuyển sang **FSRS-6 thích ứng**. Khi đó các cột là mức tham khảo theo khoảng ôn, từ 30 ngày được xếp Master. Lịch mới áp dụng khi đánh giá thẻ. Đăng nhập cùng tài khoản để đồng bộ cấp độ, ngày hẹn và lựa chọn lịch ôn.
 
 ## Kế hoạch thi IELTS
 
@@ -41,4 +60,4 @@ Dán mỗi từ hoặc cụm từ trên một dòng. Nhấn **Tạo thẻ**, **C
 - Mặc định dùng bộ từ tích hợp, từ điển, dịch máy và phân loại theo chủ đề. Tự động lấy IPA, câu ví dụ và từ đồng nghĩa khi có. Thẻ nháp có từ bản cũ vẫn có nút **Tra lại**. Thẻ mới chỉ được thêm sau khi xác thực từ và tìm được nghĩa tiếng Việt. Kiểm tra nghĩa phù hợp ngữ cảnh, đặc biệt với từ nhiều nghĩa. Ảnh minh họa lấy từ Wikimedia Commons khi có kết quả phù hợp. Phát âm dùng giọng đọc của máy, 79 bản dự phòng tạo bằng CMU Flite hoặc giọng từ từ điển.
 - Nếu muốn bật OpenAI cho tài khoản của mình, lấy UID ở Supabase → Authentication → Users. Trong Edge Functions → Secrets, lưu `IELTS_AI_USER_ID` bằng UID đó và `OPENAI_API_KEY` bằng khóa API của bạn. Chỉ UID đã chỉ định sử dụng được chế độ này. Phí API có thể phát sinh. Có thể thay mô hình qua `IELTS_MODEL`. Kiểm tra nguồn ghi **OpenAI** dưới thẻ. Chưa kiểm thử bằng khóa thật.
 - Từ, chủ đề hoặc từ khóa hình ảnh có thể được gửi tới các dịch vụ trong phần cài đặt học tập. Có thể tắt tra cứu, ảnh và phát âm tự động. Nội dung từ điển chọn lọc từ Wiktionary qua Free Dictionary API và dictionaryapi.dev, cùng MyMemory và Tatoeba. Liên kết ghi nguồn có trong thẻ. Ảnh phi hành gia của NASA thuộc phạm vi công cộng.
-- Chạy `node tests/check.cjs` với Node 22 trở lên. Kiểm tra chuyển dữ liệu, thuật toán FSRS-6, trùng lặp, nhập nhiều dòng, gợi ý chính tả, chặn từ sai, chế độ ngoại tuyến, bộ lọc ảnh và mô phỏng hai thiết bị, dịch vụ tra từ, kiểm tra quyền gọi AI. Tệp `tests/verify-rls.sql` là phép thử giao dịch hoàn tác trên dự án kiểm thử. Không cần tạo thêm tài khoản học để chạy kiểm thử mô phỏng.
+- Chạy `node tests/check.cjs` với Node 22 trở lên. Kiểm tra chuyển dữ liệu, thuật toán FSRS-6, lịch ôn 7 cấp, ngày cuối tháng, bộ lọc cấp độ, trùng lặp, nhập nhiều dòng, gợi ý chính tả, chặn từ sai, chế độ ngoại tuyến, bộ lọc ảnh và mô phỏng hai thiết bị, dịch vụ tra từ, kiểm tra quyền gọi AI. Tệp `tests/verify-rls.sql` là phép thử giao dịch hoàn tác trên dự án kiểm thử. Không cần tạo thêm tài khoản học để chạy kiểm thử mô phỏng.

@@ -1,0 +1,150 @@
+/* The two views use the same colors and word counts. */
+.lv-1 {--level-color:#f0554a}
+.lv-2 {--level-color:#fa812e}
+.lv-3 {--level-color:#f2b517}
+.lv-4 {--level-color:#7dbe37}
+.lv-5 {--level-color:#11b583}
+.lv-6 {--level-color:#5064e6}
+.lv-7 {--level-color:#9359e9}
+.dark .lv-3 {--level-color:#f6c047}
+.dark .lv-6 {--level-color:#8194ff}
+.dark .lv-7 {--level-color:#b98bff}
+#levelsPanel {
+  --pad:clamp(16px,1.45vw,24px);
+  border:1px solid var(--border);border-radius:18px;background:var(--panel);
+  margin-bottom:26px;box-shadow:var(--shadow);padding:16px var(--pad) 18px;
+  font-variant-numeric:tabular-nums;container-type:inline-size
+}
+.levels-heading,.level-switch {display:flex;align-items:center}
+.levels-heading {justify-content:space-between;gap:10px}
+.levels-heading h2 {font-size:1.18rem}
+.level-switch {background:var(--soft);border-radius:11px;padding:4px;gap:3px;flex:none}
+.level-switch button {padding:6px 14px;font-size:.845rem;font-weight:600;border-radius:8px;color:var(--muted);line-height:1.35}
+.level-switch button:hover {color:var(--strong)}
+.level-switch button[aria-pressed=true] {color:var(--strong);background:var(--panel);box-shadow:0 1px 4px #193b2b19}
+#levelsPanel .stats {margin:16px 0 0;padding:0;background:none;border:none;box-shadow:none}
+#levelsPanel .stat {display:flex;align-items:center;flex-direction:row;gap:10px;padding-inline:12%;font-size:.82rem}
+#levelsPanel .stat:first-child {padding-left:0}
+#levelsPanel .stat:last-child {padding-right:0}
+#levelsPanel .stat .tile {width:38px;height:38px;border-radius:11px}
+#levelsPanel .stat svg {width:21px;height:21px}
+#levelsPanel .stat strong {font-size:1.33rem;line-height:1.2;margin-top:1px}
+#levelsPanel .stat>div {display:flex;flex-direction:column;text-align:left}
+#levelChart {position:relative;--height:clamp(68px,5.6vw,92px);--label:27px;margin-top:10px}
+.levels-empty #levelChart {--height:56px;--label:18px}
+#levelBars {position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));isolation:isolate}
+#levelBars::before {
+  content:"";position:absolute;z-index:-1;inset:var(--label) 0 auto;height:var(--height);
+  background:repeating-linear-gradient(to right,var(--border) 0 5px,transparent 5px 10px) 0 0/100% 1px repeat-x,
+    repeating-linear-gradient(to right,var(--border) 0 5px,transparent 5px 10px) 0 50%/100% 1px repeat-x;
+  border-bottom:1px solid var(--border)
+}
+.level-column {
+  width:100%;min-width:0;display:flex;flex-flow:column;align-items:center;position:relative;
+  padding:var(--label) 0 2px;border-radius:10px;line-height:1.35
+}
+.level-column:not(:disabled):hover {background:color-mix(in srgb,var(--level-color) 7%,transparent)}
+.level-column:disabled,.level-link:disabled {opacity:1}
+.level-plot {display:flex;align-items:center;justify-content:flex-end;flex-flow:column;width:100%;height:var(--height)}
+.level-value {background:var(--panel);padding-inline:3px;font-size:.88rem;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;flex:none}
+.level-column:disabled .level-value {color:var(--faint);font-weight:500}
+.level-fill {
+  width:67%;max-width:80px;min-height:5px;border-radius:7px;background:var(--level-color);
+  flex:none;transition:height .35s ease
+}
+.level-fill.has-words {min-height:9px;border-radius:8px 8px 3px 3px}
+.level-name,.level-period {font-size:.82rem;white-space:nowrap}
+.level-name {font-weight:650;letter-spacing:-.012em;margin:10px 0 3px}
+.level-period {color:var(--muted);font-size:.77rem}
+#levelHint {position:absolute;top:6px;left:50%;transform:translateX(-50%);text-align:center;color:var(--muted);font-size:.83rem;background:var(--panel);padding:3px 12px;max-width:100%;width:max-content}
+#levelSchedule {margin-top:17px}
+.level-table {width:100%;border-spacing:0;text-align:left;font-size:.9rem}
+.level-table th,.level-table td {padding:6px 14px}
+.level-table th {font-weight:600}
+.level-table thead {font-size:.825rem;color:var(--muted)}
+.level-table thead tr {background:var(--soft)}
+.level-table thead th {padding-block:10px}
+.level-table tr>*:first-child {border-radius:10px 0 0 10px}
+.level-table tr>*:nth-child(2) {text-align:center}
+.level-table tr>*:last-child {border-radius:0 10px 10px 0;text-align:right}
+.level-table tbody tr:nth-child(even) {background:color-mix(in srgb,var(--soft) 52%,transparent)}
+.level-table td:nth-child(2) {font-weight:650}
+.level-link {display:flex;align-items:center;text-align:left;gap:12px;min-height:34px}
+.level-link:not(:disabled):hover {color:var(--strong);text-decoration:underline;text-underline-offset:3px}
+.level-ring {display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;font-weight:700;font-size:.8rem;
+  background:radial-gradient(closest-side,var(--panel) 70%,transparent 75%),conic-gradient(var(--level-color) var(--arc),var(--border) 0)}
+#levelRules,#adaptiveNote {margin-top:12px;color:var(--muted);font-size:.85rem;line-height:1.55}
+#adaptiveNote {color:var(--strong)}
+.level-filter {flex-basis:185px}
+.level-filter select {padding-left:14px}
+.memory-badge {display:flex;align-items:center;gap:6px;width:fit-content;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px;white-space:nowrap}
+.memory-badge::before {content:"";width:8px;height:8px;flex:none;background:var(--level-color);border-radius:50%}
+#reviewMode {font-size:.94rem}
+.rating-level::after {content:" · "}
+@media (max-width:440px) {
+  .rating-level {display:block;margin-bottom:1px}
+  .rating-level::after {content:none}
+  #ratings small {line-height:1.4}
+  #ratings button {display:flex;align-items:center;flex-direction:column}
+}
+#adaptivePrefs[hidden] {display:none}
+@container (max-width:680px) {
+  .level-prefix {display:none}
+  #levelsPanel .stat {padding-inline:9%}
+}
+@container (max-width:565px) {
+  #levelsPanel .stat {padding-inline:5%;gap:7px;font-size:.775rem}
+  #levelsPanel .stat .tile {width:32px;height:32px}
+  #levelsPanel .stat svg {width:18px;height:18px}
+  #levelsPanel .stat strong {font-size:1.2rem}
+  .level-switch button {padding-inline:11px}
+  .level-name {font-size:.76rem}
+  .level-period {font-size:.7rem}
+  .level-table {font-size:.86rem}
+  .level-table th,.level-table td {padding-inline:10px}
+}
+@container (max-width:430px) {
+  .levels-heading {gap:5px}
+  .levels-heading h2 {font-size:1rem}
+  .level-switch {gap:1px;padding:3px}
+  .level-switch button {padding:7px 10px;font-size:.78rem}
+  #levelsPanel .stat {justify-content:center;padding-inline:2px;font-size:.78rem}
+  #levelsPanel .stat .tile {display:none}
+  #levelsPanel .stat>div {text-align:center}
+  #levelBars {margin-inline:-7px}
+  #levelChart {--height:60px}
+  .levels-empty #levelChart {--height:52px}
+  .level-fill {width:73%}
+  .level-name,.level-period {font-size:.68rem;letter-spacing:-.025em}
+  .level-name {margin:8px 0 3px}
+  .level-value {font-size:.78rem}
+  .level-table tr>* {padding-inline:7px}
+  .level-table thead,.level-table tbody {font-size:.8rem}
+  .level-link {gap:7px}
+  .level-ring {width:26px;height:26px}
+  #levelHint {font-size:.75rem}
+  #levelRules,#adaptiveNote {font-size:.795rem}
+}
+@container (max-width:306px) {
+  .levels-heading {flex-wrap:wrap}
+  .level-switch button {font-size:.755rem;padding-inline:7px}
+  #levelsPanel .stat {font-size:.7rem}
+  .level-name,.level-period {font-size:.625rem;letter-spacing:-.035em}
+  .level-table tr>* {padding-inline:4px}
+  .level-table thead,.level-table tbody {font-size:.75rem}
+  .level-link {gap:5px}
+  #levelHint {font-size:.71rem;padding-inline:3px}
+}
+@media (max-width:1000px) {
+  #wordList .tools {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #wordList .tools .search {grid-column:1/-1}
+  #wordList .tools .filter {width:100%;max-width:none}
+}
+@media (max-width:630px) {
+  #levelsPanel {scroll-margin-block:74px 90px;padding:12px 13px 13px;margin-bottom:20px;border-radius:15px}
+  #wordList .tools {gap:8px}
+  #wordList .filter select {font-size:.92rem;padding-left:10px;padding-right:28px}
+  #wordList .filter i:first-child {display:none}
+  #wordList .filter i:last-child {right:8px}
+  .memory-badge {margin-left:auto;font-size:.76rem}
+}

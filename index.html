@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F4FAF7">
-<title>IELTS by Toan · Từ vựng v4.2</title>
+<title>IELTS by Toan · Từ vựng v4.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
-/* IELTS by Toan · v4.2 */
+/* IELTS by Toan · v4.3 */
 :root {
   color-scheme:light;
   --bg:#f4faf7; --panel:#fff; --ink:#183632; --muted:#546e69; --faint:#677e79;
@@ -529,6 +529,7 @@ main{padding-top:clamp(28px,3vw,46px)}
 }
 </style>
 <link rel="stylesheet" href="./assets/journey.css">
+<link rel="stylesheet" href="./assets/levels.css">
 </head>
 <body>
 <script>
@@ -643,11 +644,32 @@ main{padding-top:clamp(28px,3vw,46px)}
         <div id="batchRows" aria-label="Kết quả theo dòng" hidden></div>
         <div id="recent" aria-live="polite" hidden></div>
       </form>
-      <div class="stats">
-        <div class="stat"><span class="tile violet"><i data-icon="book"></i></span><div><span>Tổng từ vựng</span><strong id="total">0</strong></div></div>
-        <div class="stat"><span class="tile jade"><i data-icon="check"></i></span><div><span>Đã học</span><strong id="learned">0</strong></div></div>
-        <div class="stat"><span class="tile amber"><i data-icon="clock"></i></span><div><span>Đến hạn ôn</span><strong id="due">0</strong></div></div>
-      </div>
+      <section id="levelsPanel" aria-labelledby="levelsTitle">
+        <div class="levels-heading">
+          <h2 id="levelsTitle">Cấp độ từ vựng</h2>
+          <div class="level-switch" role="group" aria-label="Cách xem cấp độ">
+            <button type="button" id="chartTab" aria-pressed="true" aria-controls="levelChart">Biểu đồ</button>
+            <button type="button" id="tableTab" aria-pressed="false" aria-controls="levelSchedule">Lịch ôn</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="tile violet"><i data-icon="book"></i></span><div><span>Tổng từ vựng</span><strong id="total">0</strong></div></div>
+          <div class="stat"><span class="tile jade"><i data-icon="check"></i></span><div><span>Đã học</span><strong id="learned">0</strong></div></div>
+          <div class="stat"><span class="tile amber"><i data-icon="clock"></i></span><div><span>Đến hạn ôn</span><strong id="due">0</strong></div></div>
+        </div>
+        <p id="adaptiveNote" hidden>Đang dùng FSRS-6. Các mốc bên dưới chỉ để tham khảo.</p>
+        <div id="levelChart">
+          <div id="levelBars" role="group" aria-label="Số từ theo cấp độ. Chọn cột có từ để xem danh sách."></div>
+          <p id="levelHint" hidden>Đánh giá thẻ đầu tiên để bắt đầu ở LV1.</p>
+        </div>
+        <div id="levelSchedule" hidden>
+          <table class="level-table">
+            <thead><tr><th scope="col">Cấp độ nhớ</th><th scope="col">Số từ</th><th scope="col">Ôn lại sau</th></tr></thead>
+            <tbody id="levelRows"></tbody>
+          </table>
+          <p id="levelRules">Lần đầu đánh giá, thẻ vào LV1. Khi đến hạn, chọn <b>Tốt</b> hoặc <b>Dễ</b> để lên một cấp, <b>Khó</b> để giữ cấp, <b>Quên</b> để về LV1. Ôn sớm không tăng cấp. Thẻ Master được ôn mỗi tháng.</p>
+        </div>
+      </section>
       <div class="section-title">
         <h2>Bộ từ vựng</h2>
         <div class="search"><i data-icon="search"></i><input id="searchDeck" type="search" placeholder="Tìm bộ từ vựng…" aria-label="Tìm bộ từ vựng"></div>
@@ -662,6 +684,7 @@ main{padding-top:clamp(28px,3vw,46px)}
     </header>
     <div class="tools">
       <div class="search"><i data-icon="search"></i><input id="searchWord" type="search" placeholder="Tìm từ hoặc nghĩa tiếng Việt…" aria-label="Tìm từ hoặc nghĩa tiếng Việt"></div>
+      <label class="select-wrap filter level-filter"><select aria-label="Lọc theo cấp độ" id="filterLevel"><option value="">Tất cả cấp độ</option><option value="0">Chưa học</option></select><i data-icon="down"></i></label>
       <label class="select-wrap filter"><i data-icon="filter"></i><select aria-label="Lọc theo bộ từ" id="filterDeck"><option value="">Tất cả bộ từ</option></select><i data-icon="down"></i></label>
     </div>
     <div class="table-wrap" id="table">
@@ -784,10 +807,18 @@ main{padding-top:clamp(28px,3vw,46px)}
       <p id="accountMsg" role="status"></p>
     </div>
     <div id="studyPanel" hidden>
-      <h3>Ôn tập FSRS-6</h3>
-      <label for="retention" class="line"><span>Mục tiêu ghi nhớ</span><b id="retentionText">90%</b></label>
-      <input type="range" min="80" max="97" step="1" value="90" id="retention">
-      <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng ở lần đánh giá tiếp theo.</p>
+      <label class="field" for="reviewMode">Lịch ôn tập
+        <span class="select-wrap"><select id="reviewMode">
+          <option value="levels">Theo 7 cấp độ</option>
+          <option value="fsrs">FSRS-6 thích ứng</option>
+        </select><i data-icon="down"></i></span>
+      </label>
+      <p class="small" id="scheduleNote">Mỗi cấp có một mốc ôn, từ 2 giờ đến 1 tháng. Các lịch đã hẹn vẫn được giữ đến lần đánh giá tiếp theo.</p>
+      <div id="adaptivePrefs" hidden>
+        <label for="retention" class="line"><span>Mục tiêu ghi nhớ</span><b id="retentionText">90%</b></label>
+        <input type="range" min="80" max="97" step="1" value="90" id="retention">
+        <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng ở lần đánh giá tiếp theo.</p>
+      </div>
       <label class="check"><input type="checkbox" id="autoplay">Tự phát âm mỗi khi sang thẻ mới</label>
       <label class="field">Giọng đọc<span class="select-wrap"><select id="accent"><option value="en-GB">Anh – Anh</option><option value="en-US">Anh – Mỹ</option></select><i data-icon="down"></i></span></label>
       <label class="check"><input type="checkbox" id="images">Tự tìm ảnh trên Wikimedia Commons</label>
@@ -800,6 +831,7 @@ main{padding-top:clamp(28px,3vw,46px)}
 </dialog>
 
 <script src="./assets/journey.js"></script>
+<script src="./assets/levels.js"></script>
 <script>
 "use strict";
 
@@ -1120,7 +1152,7 @@ function mergeStates(left,right) {
   }
   const custom=Array.from(new Map([...(right.custom||[]),...(left.custom||[])].map(v=>[slug(v),v])).values());
   words.sort((a,b)=>(b.created||0)-(a.created||0));
-  return {words,progress,custom,removed,...Journey.merge(left,right)};
+  return {words,progress,custom,removed,...Journey.merge(left,right),...MemoryLevels.mergeSetting(left,right)};
 }
 const ready=w=>!w.pending&&!!w.meaning.trim();
 const isDue=w=>ready(w)&&(!state.progress[w.id]||state.progress[w.id].due<=Date.now());
@@ -1166,7 +1198,10 @@ function summary() {
   const due=state.words.filter(w=>learned(w)&&isDue(w)).length;
   $('total').textContent=state.words.length;
   $('learned').textContent=studied;
-  if(view==='home') journeyPanel.render(studied);
+  if(view==='home') {
+    journeyPanel.render(studied);
+    levelPanel.render(state);
+  }
   $('due').textContent=due;
   $('countReview').textContent=fresh+due;
   $('countReview').hidden=!fresh&&!due;
@@ -1211,16 +1246,18 @@ function renderDecks() {
 function home() {
   show('home'); summary(); renderDecks();
 }
-function openList(deck='') {
+function openList(deck='',level='') {
+  $('filterLevel').value=level;
   $('filterDeck').value=deck; $('searchWord').value='';
   show('wordList'); summary(); renderWords();
 }
 function renderWords() {
   const query=searchKey($('searchWord').value);
-  const filter=$('filterDeck').value;
+  const filter=$('filterDeck').value, level=$('filterLevel').value;
   const filtered=state.words.filter(w=>(!filter||w.deck===filter) &&
+    (!level||MemoryLevels.of(state.progress[w.id])===Number(level)) &&
     (!query || [w.word,w.meaning,w.synonyms,w.example,w.type,deckOf(w.deck).name].some(s=>searchKey(s).includes(query))));
-  $('wordCount').textContent=filter||query ? filtered.length+' / '+state.words.length+' từ' : state.words.length+' từ trong '+decks.length+' bộ';
+  $('wordCount').textContent=filter||level||query ? filtered.length+' / '+state.words.length+' từ' : state.words.length+' từ trong '+decks.length+' bộ';
   $('words').replaceChildren();
   const fragment=document.createDocumentFragment();
   for(const w of filtered) {
@@ -1246,6 +1283,11 @@ function renderWords() {
         'Ôn '+date.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'});
       status.title=date.toLocaleString('vi-VN');
     }
+    if(learned(w)) {
+      const n=MemoryLevels.of(state.progress[w.id]);
+      const badge=el('span','memory-badge lv-'+n,MemoryLevels.label(n));
+      status.append(badge);
+    }
     const actions=el('div','row-actions');
     actions.append(iconButton('pen','Sửa từ '+w.word,()=>openEditor(w),'edit'),
       iconButton('trash','Xóa từ '+w.word,()=>askDelete(w),'remove rose'));
@@ -1256,16 +1298,20 @@ function renderWords() {
   $('table').hidden=!filtered.length;
   $('emptyWords').hidden=Boolean(filtered.length);
   if(!filtered.length) {
-    $('emptyHeading').textContent=query?'Không tìm thấy từ phù hợp':filter?'Bộ này chưa có từ nào':'Chưa có từ vựng';
-    $('emptyAction').textContent=query?'Xóa tìm kiếm':'Thêm từ đầu tiên';
-    $('emptyAction').onclick=()=>{if(query){$('searchWord').value='';renderWords();}else openEditor(null,filter);};
+    $('emptyHeading').textContent=query||level?'Không tìm thấy từ phù hợp':filter?'Bộ này chưa có từ nào':'Chưa có từ vựng';
+    $('emptyAction').textContent=level?'Xóa bộ lọc':query?'Xóa tìm kiếm':'Thêm từ đầu tiên';
+    $('emptyAction').onclick=()=>{
+      if(level) openList();
+      else if(query){$('searchWord').value='';renderWords();}
+      else openEditor(null,filter);
+    };
   }
 }
 $('brand').onclick=$('navHome').onclick=home;
 $('navWords').onclick=()=>openList();
 $('homeAdd').onclick=()=>{openEditor();$('termInput').value=$('newTerm').value.trim();};
 $('addWord').onclick=()=>openEditor(null,$('filterDeck').value);
-$('filterDeck').onchange=renderWords;
+$('filterDeck').onchange=$('filterLevel').onchange=renderWords;
 $('searchWord').oninput=renderWords;
 $('searchDeck').oninput=renderDecks;
 
@@ -1371,6 +1417,7 @@ form.onsubmit=async event=>{
   hideEditor();
   if(view==='wordList') {
     const filter=$('filterDeck');
+    if(!previous) $('filterLevel').value='';
     if(filter.value && filter.value!==updated.deck) filter.value=updated.deck;
     const query=searchKey($('searchWord').value);
     if(!previous || ![updated.word,updated.meaning,updated.synonyms,updated.example,updated.type,deckOf(updated.deck).name].some(s=>searchKey(s).includes(query))) $('searchWord').value='';
@@ -1436,6 +1483,7 @@ function begin(deck=null,single=null) {
   nextCard();
 }
 function flip(on) {
+  if(on&&currentWord()) paintRatingChoices(currentWord());
   flipped=on;$('credit').hidden=!on||$('studyImage').hidden;$('sources').hidden=!on||!$('sources').childElementCount;
   $('flash').classList.toggle('flipped',on);
   $('front').setAttribute('aria-hidden',String(on));
@@ -1444,7 +1492,27 @@ function flip(on) {
   $('flipHint').textContent=on?'Chạm để lật lại':'Chạm để lật thẻ';
   document.querySelectorAll('[data-rate]').forEach(b=>b.disabled=!on);
 }
-function plansFor(w){return FSRS.choices(state.progress[w.id],Date.now(),options.retention/100);}
+function plansFor(w,now=Date.now()) {
+  const old=state.progress[w.id],plans=FSRS.choices(old,now,options.retention/100);
+  return MemoryLevels.method(state)==='fsrs' ? plans : plans.map(plan=>MemoryLevels.schedule(old,plan));
+}
+function paintRatingChoices(word) {
+  const now=Date.now(),plans=plansFor(word,now),old=state.progress[word.id];
+  const adaptive=MemoryLevels.method(state)==='fsrs', early=old&&old.due>now;
+  const n=MemoryLevels.of(old), current=n?MemoryLevels.label(n):'Chưa học';
+  document.querySelectorAll('[data-rate] small').forEach((node,i)=>{
+    const plan=plans[i];
+    if(adaptive) node.textContent=fsrsLabel(plan.delay);
+    else if(early&&i>0) node.textContent='Giữ lịch';
+    else node.replaceChildren(el('span','rating-level','LV'+plan.level),
+      document.createTextNode(MemoryLevels.levels[plan.level-1].period));
+  });
+  const note=adaptive?'FSRS-6 · Mục tiêu ghi nhớ '+options.retention+'%' :
+    !old?'Lần đầu đánh giá sẽ vào LV1.' :
+    early?'Ôn sớm · Giữ lịch '+new Date(old.due).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' nếu còn nhớ.' :
+    n===7?'Duy trì Master mỗi tháng.':'Chọn Tốt hoặc Dễ để lên LV'+(n+1)+'.';
+  $('fsrsInfo').textContent=current+' · '+note;
+}
 function paintCard() {
   const word=currentWord();
   if(!word) return;
@@ -1454,9 +1522,7 @@ function paintCard() {
     $(key).textContent=value&&key==='synonyms'?'Từ liên quan: '+value:value;
   }
   $('word').classList.toggle('long',word.word.length>18);
-  const plans=plansFor(word);
-  document.querySelectorAll('[data-rate] small').forEach((node,i)=>node.textContent=fsrsLabel(plans[i].delay));
-  $('fsrsInfo').textContent='FSRS-6 · Mục tiêu ghi nhớ '+options.retention+'%';
+  paintRatingChoices(word);
   paintPhoto(word);renderSources(word);
 }
 function nextCard() {
@@ -1487,6 +1553,7 @@ function advance(rating=null) {
   if(rating===null) session.skipped++;
   else {
     if(!flipped) return;
+    const prevLevel=MemoryLevels.of(state.progress[w.id]);
     const p=plansFor(w)[rating];
     const studyDays=Journey.record(state,p);
     const newDay=studyDays.length>state.studyDays.length;
@@ -1494,6 +1561,7 @@ function advance(rating=null) {
     const failure=persist({...state,progress:{...state.progress,[w.id]:p},studyDays});
     if(failure) return toast(failure);
     if(reached) toast('Đạt mục tiêu '+state.plan.target.toLocaleString('vi-VN')+' từ rồi!');
+    else if(p.level===7&&prevLevel===6) toast('“'+w.word+'” đã lên Master! Hẹn ôn lại sau 1 tháng.');
     else if(newDay) {
       const count=Journey.streak(new Set(studyDays),Journey.dayKey(new Date(p.lastReview)));
       toast(count===1?'Đã học hôm nay! Hẹn bạn ngày mai.':'Bạn đã học '+count+' ngày liên tiếp!');
@@ -1551,11 +1619,19 @@ function cloudUI(label='') {
     ((onlineState||'Đang kết nối')+(lastSync?' · Lần lưu gần nhất lúc '+new Date(lastSync).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'')):
     '';
 }
+function showReviewMode() {
+  const adaptive=$('reviewMode').value==='fsrs';
+  $('adaptivePrefs').hidden=!adaptive;
+  $('scheduleNote').hidden=adaptive;
+}
+$('reviewMode').onchange=showReviewMode;
 function showPrefs(cloud=false) {
   $('cloudPanel').hidden=!cloud;$('studyPanel').hidden=cloud;
   $('cloudTab').setAttribute('aria-pressed',String(cloud));$('studyTab').setAttribute('aria-pressed',String(!cloud));
   $('settingsTitle').textContent='Cài đặt';
   if(!$('settings').open) {
+    $('reviewMode').value=$('reviewMode').dataset.initial=MemoryLevels.method(state);
+    showReviewMode();
     $('autoplay').checked=options.auto;$('images').checked=options.images;
     $('accent').value=options.accent;$('onlineLookup').checked=options.remote;
     $('retention').value=options.retention;$('retentionText').textContent=options.retention+'%';
@@ -1571,6 +1647,13 @@ $('cloudButton').onclick=()=>showPrefs(true);
 $('optionsButton').onclick=()=>showPrefs(false);
 $('retention').oninput=()=>$('retentionText').textContent=$('retention').value+'%';
 $('saveOptions').onclick=()=>{
+  const selector=$('reviewMode'),method=selector.value;
+  if(method!==selector.dataset.initial&&method!==MemoryLevels.method(state)) {
+    const previous=MemoryLevels.mergeSetting(state).reviewMode;
+    const reviewMode={method,edited:Math.max(Date.now(),(previous?.edited||0)+1)};
+    const error=persist({...state,reviewMode});
+    if(error){$('settings').close();toast(error);return;}
+  }
   options={auto:$('autoplay').checked,accent:$('accent').value,images:$('images').checked,remote:$('onlineLookup').checked,retention:Number($('retention').value)};
   try{localStorage.setItem(baseKey+':settings',JSON.stringify(options));}catch{warn('Cài đặt chỉ áp dụng trong phiên này.');}
   $('settings').close(); if(!options.auto) stopVoice();
@@ -1633,7 +1716,7 @@ const sortJson=x=>Array.isArray(x)?x.map(sortJson):isObject(x)?Object.fromEntrie
 function sameData(a,b) {return JSON.stringify(sortJson(a))===JSON.stringify(sortJson(b));}
 function switchLibrary(key) {
   KEY=key;warn('');state=Journey.prepare(loadData());registerDecks(state);
-  $('searchDeck').value='';$('searchWord').value='';$('filterDeck').value='';
+  $('searchDeck').value='';$('searchWord').value='';$('filterDeck').value='';$('filterLevel').value='';
   lastDeck=decks[0].id; recentId=null;renderRecent();
   $('newTerm').value='';missedImages.clear();resetBatch();home();
 }
@@ -1671,7 +1754,7 @@ async function syncCloud(force=false) {
       const data=rows[0]?.payload;
       const local=state;
       const merged=data ? mergeStates(local,data) :
-        local.words.length||Object.keys(local.removed).length ? local : {...initial(),...Journey.merge(local)};
+        local.words.length||Object.keys(local.removed).length ? local : {...initial(),...Journey.merge(local),...MemoryLevels.mergeSetting(local)};
       let newRev=rev;
       if(!data||!sameData(merged,data)) {
         newRev=await request('/rest/v1/rpc/ielts_save_v4',{body:{expected_revision:rev,document:merged},token});
@@ -1746,7 +1829,12 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('online',()=>syncCloud(true));
 window.addEventListener('offline',()=>{if(auth)cloudUI('Ngoại tuyến');});
 window.addEventListener('focus',()=>{if(auth && view!=='study')syncCloud();});
-setInterval(()=>{if(document.hidden)return;if(auth)syncCloud();if(view==='home')summary();},30000);
+setInterval(()=>{
+  if(document.hidden)return;
+  if(auth)syncCloud();
+  if(view==='home')summary();
+  if(view==='study'&&currentWord())paintRatingChoices(currentWord());
+},30000);
 
 
 // Shared by the browser and the Supabase function. No private credentials here.
@@ -2845,6 +2933,7 @@ function pronounce(term,automatic=false){
 }
 
 const journeyPanel=Journey.mount();
+const levelPanel=MemoryLevels.mount();
 home();inputSize();restoreAccount();
 </script>
 </body>

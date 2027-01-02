@@ -1,11 +1,11 @@
 /* Run with node tests/check.cjs from the project root. No keys required. */
 const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const dir=path.resolve(__dirname,'..');
-const js=fs.readFileSync(path.join(dir,'assets/journey.js'),'utf8')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+const js=['journey','levels'].map(file=>fs.readFileSync(path.join(dir,'assets/'+file+'.js'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
 const edge=fs.readFileSync(path.join(dir,'supabase/functions/ielts-card/index.js'),'utf8');
 const mem=()=>{const data=new Map();return {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};};
 function box(){
- return {style:{removeProperty(){}},dataset:{},value:'',checked:false,hidden:false,innerText:'',textContent:'',children:[],open:false,
+ return {style:{removeProperty(){},setProperty(k,v){this[k]=v;}},dataset:{},value:'',checked:false,hidden:false,innerText:'',textContent:'',children:[],open:false,
  options:['noun','adjective','verb','phrase'].map(value=>({value})),
  append(...items){this.children.push(...items);},add(item){this.append(item);},replaceChildren(...items){this.children=items;},
  setAttribute(){},removeAttribute(){},querySelector(){return box();},querySelectorAll(){return [];},focus(){},select(){},scrollIntoView(){},
@@ -95,6 +95,73 @@ async function main(){
  const restored=device(journey);
  restored('assert.equal(state.studyDays.length,1);assert.equal(state.plan.target,2400);assert.equal(state.plan.exam,"2027-02-20");');
  console.log('OK local dates, streak, goal, exam calendar, migration, repeated rating, skip, reload');
+ const reviewStorage=mem();
+ const L=device(reviewStorage);
+ L(`
+  const hour=3600000;
+  const start=new Date(2027,0,1,9,30).getTime();
+  const expected=[start+2*hour, ...[1,2,3,5,8].map(days=>new Date(2027,0,1+days,9,30).getTime()),new Date(2027,1,1,9,30).getTime()];
+  assert.equal(MemoryLevels.method(state),'levels');
+  assert.equal(MemoryLevels.counts(state).join(),'30,0,0,0,0,0,0,0');
+  assert.equal(MemoryLevels.of(null),0);
+  for(let n=1;n<=7;n++) assert.equal(MemoryLevels.dueAt(start,n),expected[n-1]);
+  assert.equal(MemoryLevels.dueAt(new Date(2027,0,31,9).getTime(),7),new Date(2027,1,28,9).getTime());
+  assert.equal(MemoryLevels.dueAt(new Date(2028,0,31,9).getTime(),7),new Date(2028,1,29,9).getTime());
+  assert.equal(MemoryLevels.dueAt(new Date(2028,11,31,8).getTime(),7),new Date(2029,0,31,8).getTime());
+  assert.equal(MemoryLevels.dueAt(new Date(2027,2,13,10).getTime(),2),new Date(2027,2,14,10).getTime());
+  const legacy=[0,1,2,3,4,5,7,8,28,30,46].map(interval=>({interval,due:start}));
+  assert.equal(legacy.map(MemoryLevels.of).join(),'1,2,3,4,4,5,5,6,6,7,7');
+  assert(legacy.every(p=>p.due===start&&!p.level));
+  const word=state.words[0];
+  const firstPlans=plansFor(word,start);
+  assert(firstPlans.every(p=>p.level===1&&p.due===start+2*hour&&p.reviews===1));
+  const saveProgress=p=>assert.equal(persist({...state,progress:{[word.id]:p}}),'');
+  saveProgress(firstPlans[3]);
+  const practice=plansFor(word,start+hour);
+  assert(practice.slice(1).every(p=>p.level===1&&p.due===start+2*hour));
+  saveProgress(practice[2]);
+  for(let goal=2;goal<=7;goal++) {
+    const last=state.progress[word.id];
+    assert.equal(plansFor(word,last.due-1)[3].level,goal-1);
+    const plans=plansFor(word,last.due);
+    assert.equal(plans[0].level,1);
+    assert.equal(plans[0].delay,2*hour);
+    assert.equal(plans[1].level,goal-1);
+    assert.equal(plans[1].due,MemoryLevels.dueAt(last.due,goal-1));
+    assert(plans.slice(2).every(p=>p.level===goal&&p.due===MemoryLevels.dueAt(last.due,goal)));
+    saveProgress(plans[goal%2?3:2]);
+    assert.equal(MemoryLevels.counts(state)[goal],1);
+    assert.equal(MemoryLevels.counts(state)[goal-1],0);
+  }
+  const master=state.progress[word.id];
+  const repeat=plansFor(word,master.due);
+  assert(repeat.slice(1).every(p=>p.level===7&&p.due===MemoryLevels.dueAt(master.due,7)));
+  assert.equal(repeat[0].level,1);
+  assert.equal(repeat[0].delay,2*hour);
+  const unchanged=JSON.stringify(state.progress);
+  const fsrsMode={reviewMode:{method:'fsrs',edited:40}};
+  const levelsMode={reviewMode:{method:'levels',edited:41}};
+  assert.equal(persist({...state,...fsrsMode}),'');
+  assert.equal(JSON.stringify(state.progress),unchanged);
+  assert.equal(JSON.stringify(plansFor(word,master.due)),JSON.stringify(FSRS.choices(master,master.due,.9)));
+  assert.equal(MemoryLevels.method(mergeStates(state,{...state,...levelsMode})),'levels');
+  assert.equal(MemoryLevels.method(mergeStates({...state,...levelsMode},state)),'levels');
+  assert.equal(MemoryLevels.method(mergeStates(initial(),state)),'fsrs');
+ `);
+ const reloadedLevels=device(reviewStorage);
+ reloadedLevels(`
+  assert.equal(MemoryLevels.method(state),'fsrs');
+  assert.equal(MemoryLevels.counts(state).join(),'29,0,0,0,0,0,0,1');
+  assert.equal(state.progress['0-0'].level,7);
+  assert.equal($('levelBars').children.length,7);
+  assert.equal($('levelRows').children.length,7);
+  $('levelBars').children[6].onclick();
+  assert.equal($('filterLevel').value,'7');
+  assert.equal($('wordCount').textContent,'1 / 30 từ');
+  openList();
+  assert.equal($('filterLevel').value,'');
+ `);
+ console.log('OK level intervals, month ends, early/late ratings, Master, old cards, FSRS switch, chart filters and reload');
  A('assert.equal(state.words.length,30);assert.ok(checkedData(state));assert.ok(checkedProject(PROJECT));');
  const seed=A('JSON.stringify(seed)');
  const saved=mem(), old=JSON.parse(seed).slice(1);
@@ -168,6 +235,11 @@ async function main(){
  await A('syncCloud()');await B('syncCloud()');
  B('assert.equal(state.plan.exam,"");assert.equal(state.plan.target,2000);');
  console.log('OK simultaneous exam and word goal edits, day union, idempotent sync and date removal');
+ A('const syncWord=state.words.find(w=>w.word==="galaxy");assert.equal(state.progress[syncWord.id].level,1);const dueAt=state.progress[syncWord.id].due;persist({...state,progress:{...state.progress,[syncWord.id]:plansFor(syncWord,dueAt)[2]}});');
+ B('persist({...state,reviewMode:{method:"fsrs",edited:Date.now()}})');
+ await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
+ for(const run of [A,B])run('assert.equal(MemoryLevels.method(state),"fsrs");const finalCard=state.progress[state.words.find(w=>w.word==="galaxy").id];assert.equal(finalCard.level,2);assert.equal(finalCard.due,MemoryLevels.dueAt(finalCard.lastReview,2));');
+ console.log('OK level, exact review date and schedule setting merge across two simulated devices');
  await edgeTest();
 }
 
