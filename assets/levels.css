@@ -12,17 +12,31 @@
 #levelsPanel {
   --pad:clamp(16px,1.45vw,24px);
   border:1px solid var(--border);border-radius:18px;background:var(--panel);
-  margin-bottom:26px;box-shadow:var(--shadow);padding:16px var(--pad) 18px;
+  margin-bottom:26px;box-shadow:var(--shadow);padding:0 var(--pad) 21px;
   font-variant-numeric:tabular-nums;container-type:inline-size
 }
 .levels-heading,.level-switch {display:flex;align-items:center}
-.levels-heading {justify-content:space-between;gap:10px}
+.levels-heading {
+  --hill-cloud:#fff;--hill-top:#62cca4;--hill-far:#b1ebd9;--hill-near:#96dfa2;--hill-tree:#269c7f;--hill-path:#fdf4c6;
+  justify-content:space-between;gap:10px;min-height:69px;
+  margin:0 calc(-1 * var(--pad));padding-inline:var(--pad);
+  border-radius:17px 17px 0 0;border-bottom:1px solid var(--garden-line);
+  background:linear-gradient(105deg,var(--garden-wash),#effbf4 47%,#e0f7f3)
+}
+.dark .levels-heading {
+  --hill-cloud:#458675;--hill-top:#329878;--hill-far:#315c56;--hill-near:#77ab72;--hill-tree:#1c755d;--hill-path:#e3d596;
+  background:linear-gradient(105deg,var(--garden-wash),#1c4338 54%,#1b3935)
+}
+.level-hills {display:block;flex:0 1 260px;height:auto;width:39%;min-width:0;max-height:62px;align-self:center}
+.levels-heading h2 {white-space:nowrap}
+.levels-heading .level-switch {background:color-mix(in srgb,var(--strong) 7%,transparent)}
+.levels-heading .level-switch button[aria-pressed=true] {background:var(--panel)}
 .levels-heading h2 {font-size:1.18rem}
 .level-switch {background:var(--soft);border-radius:11px;padding:4px;gap:3px;flex:none}
 .level-switch button {padding:6px 14px;font-size:.845rem;font-weight:600;border-radius:8px;color:var(--muted);line-height:1.35}
 .level-switch button:hover {color:var(--strong)}
 .level-switch button[aria-pressed=true] {color:var(--strong);background:var(--panel);box-shadow:0 1px 4px #193b2b19}
-#levelsPanel .stats {margin:16px 0 0;padding:0;background:none;border:none;box-shadow:none}
+#levelsPanel .stats {margin:20px 0 0;padding:0;background:none;border:none;box-shadow:none}
 #levelsPanel .stat {display:flex;align-items:center;flex-direction:row;gap:10px;padding-inline:12%;font-size:.82rem}
 #levelsPanel .stat:first-child {padding-left:0}
 #levelsPanel .stat:last-child {padding-right:0}
@@ -30,8 +44,8 @@
 #levelsPanel .stat svg {width:21px;height:21px}
 #levelsPanel .stat strong {font-size:1.33rem;line-height:1.2;margin-top:1px}
 #levelsPanel .stat>div {display:flex;flex-direction:column;text-align:left}
-#levelChart {position:relative;--height:clamp(68px,5.6vw,92px);--label:27px;margin-top:10px}
-.levels-empty #levelChart {--height:56px;--label:18px}
+#levelChart {position:relative;--height:clamp(91px,7.8vw,134px);--label:27px;margin-top:13px}
+.levels-empty #levelChart {--height:74px;--label:18px}
 #levelBars {position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));isolation:isolate}
 #levelBars::before {
   content:"";position:absolute;z-index:-1;inset:var(--label) 0 auto;height:var(--height);
@@ -49,14 +63,15 @@
 .level-value {background:var(--panel);padding-inline:3px;font-size:.88rem;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;flex:none}
 .level-column:disabled .level-value {color:var(--faint);font-weight:500}
 .level-fill {
-  width:67%;max-width:80px;min-height:5px;border-radius:7px;background:var(--level-color);
+  width:64%;max-width:78px;min-height:6px;border-radius:7px;background:var(--level-color);
+  background-image:linear-gradient(to bottom,color-mix(in srgb,var(--level-color) 80%,white),var(--level-color) 85%);
   flex:none;transition:height .35s ease
 }
-.level-fill.has-words {min-height:9px;border-radius:8px 8px 3px 3px}
+.level-fill.has-words {min-height:9px;border-radius:10px 10px 3px 3px;box-shadow:inset 0 1px 0 #ffffff38}
 .level-name,.level-period {font-size:.82rem;white-space:nowrap}
 .level-name {font-weight:650;letter-spacing:-.012em;margin:10px 0 3px}
 .level-period {color:var(--muted);font-size:.77rem}
-#levelHint {position:absolute;top:6px;left:50%;transform:translateX(-50%);text-align:center;color:var(--muted);font-size:.83rem;background:var(--panel);padding:3px 12px;max-width:100%;width:max-content}
+#levelHint {position:absolute;top:8px;left:50%;transform:translateX(-50%);text-align:center;color:var(--muted);font-size:.83rem;background:var(--garden-wash);color:var(--strong);padding:5px 14px;border-radius:20px;max-width:100%;width:max-content}
 #levelSchedule {margin-top:17px}
 .level-table {width:100%;border-spacing:0;text-align:left;font-size:.9rem}
 .level-table th,.level-table td {padding:6px 14px}
@@ -97,7 +112,10 @@
   .level-table th,.level-table td {padding-inline:10px}
 }
 @container (max-width:430px) {
-  .levels-heading {gap:5px}
+  .levels-heading {gap:5px;min-height:57px}
+  #levelsPanel .stats {margin-top:15px}
+  .level-hills {max-width:105px}
+  #levelChart {margin-top:9px}
   .levels-heading h2 {font-size:1rem}
   .level-switch {gap:1px;padding:3px}
   .level-switch button {padding:7px 10px;font-size:.78rem}
@@ -105,8 +123,8 @@
   #levelsPanel .stat .tile {display:none}
   #levelsPanel .stat>div {text-align:center}
   #levelBars {margin-inline:-7px}
-  #levelChart {--height:60px}
-  .levels-empty #levelChart {--height:52px}
+  #levelChart {--height:83px}
+  .levels-empty #levelChart {--height:63px}
   .level-fill {width:73%}
   .level-name,.level-period {font-size:.68rem;letter-spacing:-.025em}
   .level-name {margin:8px 0 3px}
@@ -119,6 +137,7 @@
   #levelRules,#adaptiveNote {font-size:.795rem}
 }
 @container (max-width:306px) {
+  .level-hills {display:none}
   .levels-heading {flex-wrap:wrap}
   .level-switch button {font-size:.755rem;padding-inline:7px}
   #levelsPanel .stat {font-size:.7rem}
@@ -134,7 +153,8 @@
   #wordList .tools .filter {width:100%;max-width:none}
 }
 @media (max-width:630px) {
-  #levelsPanel {scroll-margin-block:74px 90px;padding:12px 13px 13px;margin-bottom:20px;border-radius:15px}
+  #levelsPanel {scroll-margin-block:74px 90px;--pad:13px;padding-block:0 16px;margin-bottom:20px;border-radius:15px}
+  .levels-heading {border-radius:14px 14px 0 0}
   #wordList .tools {gap:8px}
   #wordList .filter select {font-size:.92rem;padding-left:10px;padding-right:28px}
   #wordList .filter i:first-child {display:none}

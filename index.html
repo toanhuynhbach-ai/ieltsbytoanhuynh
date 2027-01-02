@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F4FAF7">
-<title>IELTS by Toan · Từ vựng v4.4</title>
+<title>IELTS by Toan · Từ vựng v4.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 
-/* IELTS by Toan · v4.4 */
+/* IELTS by Toan · v4.5 */
 :root {
   color-scheme:light;
   --bg:#f4faf7; --panel:#fff; --ink:#183632; --muted:#546e69; --faint:#677e79;
@@ -521,6 +521,7 @@ main{padding-top:clamp(28px,3vw,46px)}
 <link rel="stylesheet" href="./assets/journey.css">
 <link rel="stylesheet" href="./assets/levels.css">
 <link rel="stylesheet" href="./assets/review.css">
+<link rel="stylesheet" href="./assets/fast.css">
 </head>
 <body>
 <script>
@@ -535,8 +536,8 @@ main{padding-top:clamp(28px,3vw,46px)}
     <button id="navHome" class="active"><i data-icon="home"></i>Trang chủ</button>
     <button id="navWords"><i data-icon="book"></i>Từ vựng</button>
     <button id="navReview"><i data-icon="layers"></i>Ôn tập<span class="bubble" id="countReview"></span></button>
+    <button id="navFast" aria-label="Ôn tập từ nhanh" aria-controls="fastReview"><i data-icon="bolt"></i><span class="fast-long">Ôn tập từ nhanh</span><span class="fast-short">Ôn nhanh</span></button>
   </nav>
-  <div class="sidebar-garden" aria-hidden="true"><img src="./assets/study-cat.webp" alt="" width="510" height="510" decoding="async"></div>
   <div class="sidebar-foot">
     <button class="theme connect jade" id="cloudButton" aria-label="Đăng nhập để đồng bộ"><i data-icon="cloud"></i><span id="cloudLabel">Đăng nhập</span></button>
     <button class="theme connect" id="optionsButton" aria-label="Cài đặt học tập"><i data-icon="settings"></i><span>Cài đặt</span></button>
@@ -638,6 +639,24 @@ main{padding-top:clamp(28px,3vw,46px)}
       <section id="levelsPanel" aria-labelledby="levelsTitle">
         <div class="levels-heading">
           <h2 id="levelsTitle">Cấp độ từ vựng</h2>
+          <svg viewBox="0 0 282 66" class="level-hills" aria-hidden="true" focusable="false">
+            <circle cx="107" cy="35" r="25" fill="#ffdb79" opacity=".32"/>
+            <circle cx="107" cy="35" r="17" fill="#ffbf42"/>
+            <path d="M34 35h47c-1-6-6-8-12-7-2-14-24-12-24 0-6-1-10 2-11 7M201 24h30c-1-4-5-6-9-5-3-9-14-7-15 0-3 0-6 1-6 5" fill="var(--hill-cloud)"/>
+            <path d="M59 61q25-4 50-18t54 7q35-31 61-12 19 13 50 24Z" fill="var(--hill-far)"/>
+            <path d="M173 31V6" stroke="var(--strong)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M174 6q6-3 11 0t10 0l-3 5 3 5q-5 3-10 0t-11 0Z" fill="#ff8965"/>
+            <path d="M50 63c69-2 92-36 123-36s44 31 104 36Z" fill="var(--hill-top)"/>
+            <path d="M0 63c42 0 55-21 85-21s44 21 92 21Z" fill="var(--hill-near)"/>
+            <path d="M121 63c12-8 77-3 54-15-9-5-32-6-2-21-23 15 2 15 11 19 32 14-37 11-41 17" fill="var(--hill-path)"/>
+            <g fill="var(--hill-tree)">
+              <path d="m67 51 7-15 7 15Zm-6 4 5-12 5 12Zm138-5 7-17 7 17Zm13 6 6-15 6 15Z"/>
+              <path d="M195 63q8-12 23-9 5-11 18-5 5-6 13 0 3 9 33 14Z"/>
+            </g>
+            <path d="M34 63q7-14 21-9 9-7 17 1 8-2 15 8" fill="var(--hill-top)"/>
+            <g fill="#ffdf81"><circle cx="49" cy="58" r="2.3"/><circle cx="58" cy="56" r="1.7"/><circle cx="220" cy="59" r="1.7"/><circle cx="234" cy="55" r="2"/></g>
+            <path d="M131 17q4-1 6 3 2-5 6-5m0-6q3 0 4 2 2-3 5-3" fill="none" stroke="var(--strong)" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
           <div class="level-switch" role="group" aria-label="Cách xem cấp độ">
             <button type="button" id="chartTab" aria-pressed="true" aria-controls="levelChart">Biểu đồ</button>
             <button type="button" id="tableTab" aria-pressed="false" aria-controls="levelSchedule">Lịch ôn</button>
@@ -658,7 +677,7 @@ main{padding-top:clamp(28px,3vw,46px)}
             <thead><tr><th scope="col">Cấp độ nhớ</th><th scope="col">Số từ</th><th scope="col">Ôn lại sau</th></tr></thead>
             <tbody id="levelRows"></tbody>
           </table>
-          <p id="levelRules">Hoàn thành đúng <b>5/5 phần</b> của một từ để tăng một cấp, tối đa LV7. Sai hoặc bỏ qua dù chỉ một phần thì từ đó giữ nguyên cấp và lịch ôn. Xem flashcard không làm thay đổi cấp.</p>
+          <p id="levelRules">Khi ôn 5 phần, đạt <b>5/5</b> để lên một cấp. Khi <b>ôn nhanh</b>, tự chọn cấp sau khi lật thẻ LV1–3, hoặc điền đúng từ ở LV4–7 để lên một cấp. LV7 là cấp cao nhất.</p>
         </div>
       </section>
       <div class="section-title">
@@ -683,6 +702,38 @@ main{padding-top:clamp(28px,3vw,46px)}
       <div id="words"></div>
     </div>
     <div class="empty" id="emptyWords" hidden><i data-icon="book"></i><h2 id="emptyHeading"></h2><button class="btn secondary" id="emptyAction"></button></div>
+  </section>
+  <section id="fastReview" class="study" aria-labelledby="fastTitle" hidden>
+    <div class="pr-head">
+      <button type="button" class="pr-back" id="fastBack"><i data-icon="prev"></i>Quay lại</button>
+      <h1 id="fastTitle">Ôn tập từ nhanh</h1>
+      <span class="pr-count" id="fastStep"></span>
+    </div>
+    <form id="fastSetup" class="pr-panel">
+      <div class="fast-banner">
+        <div class="fast-bolt" aria-hidden="true"><i data-icon="bolt"></i></div>
+        <div><h2>Ôn theo cấp độ</h2><p>Chọn nhóm từ bạn muốn luyện. Cấp độ được cập nhật ngay sau mỗi câu.</p></div>
+      </div>
+      <fieldset id="fastTypes">
+        <legend>Cách ôn</legend>
+        <div class="fast-modes">
+          <label class="jade"><input type="radio" name="mode" value="cards" checked><i data-icon="layers"></i><span>Flashcard<small id="fastLow">LV1–3</small></span></label>
+          <label class="violet"><input type="radio" name="mode" value="write"><i data-icon="pen"></i><span>Điền từ tiếng Anh<small id="fastHigh">LV4–7</small></span></label>
+        </div>
+      </fieldset>
+      <p id="fastHint" class="pr-note"></p>
+      <div id="fastLevels" role="group" aria-label="Lọc theo cấp độ"></div>
+      <div class="pr-selects">
+        <label class="field" for="fastSource">Bộ từ ôn tập<select id="fastSource"></select></label>
+        <label class="field" for="fastSize">Số từ mỗi lượt<select id="fastSize">
+          <option value="5">5 từ</option><option value="10" selected>10 từ</option><option value="20">20 từ</option><option value="all">Tất cả</option>
+        </select></label>
+      </div>
+      <div class="fast-bottom"><p role="status" class="pr-note" id="fastInfo"></p>
+        <button type="submit" class="btn primary" id="fastStart"><i data-icon="play"></i><span id="fastButtonText">Bắt đầu</span></button>
+      </div>
+    </form>
+    <div id="fastRound" hidden></div>
   </section>
   <section id="study" class="study" hidden>
     <div id="workout" hidden></div>
@@ -815,11 +866,11 @@ main{padding-top:clamp(28px,3vw,46px)}
           <option value="fsrs">FSRS-6 thích ứng</option>
         </select><i data-icon="down"></i></span>
       </label>
-      <p class="small" id="scheduleNote">Mỗi cấp có một mốc ôn, từ 2 giờ đến 1 tháng. Các lịch đã hẹn vẫn được giữ đến lần đạt 5/5 tiếp theo.</p>
+      <p class="small" id="scheduleNote">Mỗi cấp có một mốc ôn, từ 2 giờ đến 1 tháng. Lịch mới áp dụng khi bạn đổi cấp hoặc trả lời đúng ở LV7.</p>
       <div id="adaptivePrefs" hidden>
         <label for="retention" class="line"><span>Mục tiêu ghi nhớ</span><b id="retentionText">90%</b></label>
         <input type="range" min="80" max="97" step="1" value="90" id="retention">
-        <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng ở lần đạt 5/5 tiếp theo.</p>
+        <p class="small">Tỷ lệ càng cao, bạn càng ôn thường xuyên. Mốc mới áp dụng khi bạn đổi cấp hoặc trả lời đúng ở LV7.</p>
       </div>
       <label class="check"><input type="checkbox" id="autoplay">Tự phát âm mỗi khi sang thẻ mới</label>
       <label class="field">Giọng đọc<span class="select-wrap"><select id="accent"><option value="en-GB">Anh – Anh</option><option value="en-US">Anh – Mỹ</option></select><i data-icon="down"></i></span></label>
@@ -837,6 +888,7 @@ main{padding-top:clamp(28px,3vw,46px)}
 <script src="./assets/review-bank.js"></script>
 <script src="./assets/exercises.js"></script>
 <script src="./assets/review.js"></script>
+<script src="./assets/fast.js"></script>
 <script>
 "use strict";
 
@@ -894,6 +946,7 @@ const seed = raw.flatMap(([, , rows], i) => rows.map(([word, ipa, type, meaning,
   ({id:i+'-'+j, deck:decks[i].id, word, ipa, type, meaning, example, synonyms})));
 const fields = ['deck','word','meaning','ipa','type','example','synonyms'];
 const paths = {
+  bolt:'M13.9 2 4.1 13.45h6.4L9.6 22l10.3-12H13l.9-8Z',
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M8 14h.3m3.7 0h.3m3.7 0h.3M8 17.5h.3m3.7 0h.3',
   target:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM17 12a5 5 0 1 1-5-5 5 5 0 0 1 5 5Zm-5 0h.1',
   prev:'M15 6l-6 6 6 6',next:'m9 6 6 6-6 6',tick:'M5 12l4 4L19 6',
@@ -1182,7 +1235,7 @@ let view='home';
 function show(nextView) {
   const changed=nextView!==view;
   view=nextView;
-  for(const [id,nav] of [['home','navHome'],['wordList','navWords'],['study','navReview']]) {
+  for(const [id,nav] of [['home','navHome'],['wordList','navWords'],['study','navReview'],['fastReview','navFast']]) {
     const current=id===view;
     $(id).hidden=!current;
     $(nav).classList.toggle('active',current);
@@ -1190,6 +1243,7 @@ function show(nextView) {
   }
   if(changed) { dismiss(); window.scrollTo(0,0); }
   if(view!=='study') { Practice.reset();session=null;stopVoice(); }
+  if(view!=='fastReview')FastReview.reset();
 }
 function summary() {
   const studied=state.words.filter(learned).length;
@@ -1348,6 +1402,7 @@ function refresh() {
   summary();
   if(view==='home') renderDecks();
   if(view==='wordList') renderWords();
+  if(view==='fastReview')FastReview.refresh();
   if(view==='study' && currentWord()) paintCard();
 }
 function focusRow(id) {
@@ -1542,6 +1597,7 @@ $('editCard').onclick=()=>{const w=currentWord();if(w) openEditor(w);};
 $('skip').onclick=advance;
 $('flip').onclick=$('flipAction').onclick=()=>flip(!flipped);
 $('testWord').onclick=()=>{const w=currentWord();if(w)begin('',w.id);};
+$('navFast').onclick=()=>{if(view!=='fastReview')Practice.leave(FastReview.open);};
 $('navReview').onclick=$('reviewBtn').onclick=()=>{if(!Practice.active())begin();};
 $('backHome').onclick=$('finish').onclick=home;
 document.addEventListener('keydown',e=>{
@@ -1698,7 +1754,7 @@ function openAccount(person,merge=false) {
 async function syncCloud(force=false) {
   if(!auth||syncing||readOnly)return;
   if(!navigator.onLine){cloudUI('Đang ngoại tuyến');return;}
-  if((editor.open||deletion.open||$('planEditor').open||view==='study')&&!localChanges&&!force)return;
+  if((editor.open||deletion.open||$('planEditor').open||view==='study'||FastReview.active())&&!localChanges&&!force)return;
   const ver=authVersion;
   syncing=true;
   if(localChanges||force)cloudUI('Đang đồng bộ…');
@@ -1729,7 +1785,7 @@ async function syncCloud(force=false) {
       }
       if(state!==local)continue;
       const different=!sameData(state,merged);
-      if(different&&(editor.open||deletion.open||$('planEditor').open||view==='study')) {
+      if(different&&(editor.open||deletion.open||$('planEditor').open||view==='study'||FastReview.active())) {
         savedRev=-1;localChanges=false;cloudUI('Cập nhật khi trở về');return;
       }
       if(different) {
@@ -2470,7 +2526,7 @@ function fetchPicture(w,replace=false,key=''){
     pendingImages.has(signature)||(!replace&&missedImages.has(w.id)))return;
   pendingImages.add(signature);
   const job={w,replace,key,marker:KEY,signature};
-  if(replace||currentWord()?.id===w.id)pictureJobs.unshift(job);else pictureJobs.push(job);
+  if(replace||currentWord()?.id===w.id||FastReview.currentId()===w.id)pictureJobs.unshift(job);else pictureJobs.push(job);
   setTimeout(pumpPictures,0);
 }
 
@@ -2485,6 +2541,7 @@ function photoAnchor(p) {
 }
 function showPhoto(id) {
   if(currentWord()?.id===id)paintPhoto(currentWord());
+  if(view==='fastReview')FastReview.photoReady(id);
   if(recentId===id)renderRecent();
 }
 

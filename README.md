@@ -1,12 +1,30 @@
-# IELTS by Toan v4.4
+# IELTS by Toan v4.5
 
 [Mở IELTS by Toan trên GitHub Pages](https://toanhuynhbach-ai.github.io/ieltsbytoanhuynh/)
 
-Trang học từ vựng tiếng Anh cho người Việt có bài ôn 5 phần, flashcard, phiên âm, phát âm tự động, ảnh minh họa và lịch ôn theo 7 cấp độ hoặc FSRS-6. Có thể dùng ngay trong trình duyệt. Đăng nhập tài khoản học để đồng bộ từ và tiến độ giữa các thiết bị.
+Trang học từ vựng tiếng Anh cho người Việt có bài ôn 5 phần, ôn nhanh theo cấp độ, flashcard, phiên âm, phát âm tự động, ảnh minh họa và lịch ôn theo 7 cấp độ hoặc FSRS-6. Có thể dùng ngay trong trình duyệt. Đăng nhập tài khoản học để đồng bộ từ và tiến độ giữa các thiết bị.
 
 ## Chạy trang web
 
 GitHub Pages đọc thư mục gốc của nhánh `main`. Khi cập nhật, giữ `index.html`, `assets/`, `photos/`, `vision/` và `NOTICE.txt` cùng cấp. Ứng dụng chạy trực tiếp, không cần bước biên dịch. Có thể chạy thử tại máy bằng `python3 -m http.server 8000` trong thư mục này, sau đó mở [localhost](http://localhost:8000/). Dùng máy chủ HTTP để trình duyệt tải được mô hình lọc ảnh.
+
+## Ôn tập từ nhanh
+
+Chọn **⚡ Ôn tập từ nhanh** trên thanh bên trái hoặc **⚡ Ôn nhanh** ở thanh dưới trên điện thoại. Chọn chế độ, lọc theo cấp độ và bộ từ, rồi bấm **Bắt đầu**. Mỗi lượt có thể ôn 5, 10, 20 hoặc tất cả các từ phù hợp. Nếu chỉ muốn luyện những từ có lịch ôn đến hạn, chọn **Chỉ từ đến hạn**. Từ mới vào LV1 khi đạt 5/5 ở bài ôn 5 phần.
+
+- **Flashcard · LV1–3** — Bấm vào thẻ hoặc nhấn phím cách để xem nghĩa. Chọn **−1**, **Giữ**, **+1**, **+2** hoặc **+3** để lưu và chuyển thẻ. Các lựa chọn nằm ngoài LV1–4 bị khóa. Ví dụ, từ LV2 tăng tối đa 2 cấp. Lật thẻ nhiều lần vẫn chỉ được chấm một lần.
+- **Điền từ tiếng Anh · LV4–7** — Nhập từ rồi nhấn **Enter** hoặc **Kiểm tra**. Đúng thì tăng một cấp, tối đa LV7. Ở LV7, trả lời đúng sẽ hẹn lượt ôn tiếp theo. Nếu trả lời sai, bỏ qua hoặc chọn giữ nguyên, cấp và lịch ôn cũ được giữ lại. Chọn **Làm lại từ sai** ở cuối lượt để luyện những từ chưa trả lời đúng.
+
+| Cấp độ | Nghĩa tiếng Việt | Định nghĩa tiếng Anh | Ảnh | Âm thanh |
+| --- | --- | --- | --- | --- |
+| LV4 | Có | Có | Có | Có, kèm nghe chậm |
+| LV5 | Có | Có | Có | — |
+| LV6 | — | Có | Có | — |
+| LV7 | — | Có | — | — |
+
+Khi bật ảnh, ứng dụng ưu tiên ảnh đã lưu và tìm ảnh phù hợp nếu được phép tra cứu. Một số từ tích hợp có biểu tượng gợi nhớ khi chưa tải được ảnh. Với từ thiếu định nghĩa, ứng dụng có thể dùng từ đồng nghĩa và tra cứu thêm. Nếu vẫn thiếu gợi ý tiếng Anh, bạn có thể bỏ qua và bổ sung định nghĩa trong **Sửa từ**.
+
+Ứng dụng lưu sau từng lần chấm và giữ riêng điểm bài ôn 5 phần. Khi đăng nhập, cấp độ và lịch ôn được đồng bộ cùng thư viện.
 
 ## Ôn tập 5 phần
 
@@ -43,13 +61,13 @@ Ngay dưới ô nhập từ, chọn **Biểu đồ** để xem số từ đã h�
 
 - Từ chưa học chưa vào cột nào. Thẻ từ phiên bản cũ giữ nguyên lịch hẹn. Nếu chưa có cấp cụ thể, ứng dụng ước tính từ khoảng ôn gần nhất.
 - Master tiếp tục ôn mỗi tháng. Nếu tháng sau thiếu ngày tương ứng, lịch rơi vào ngày cuối tháng. Ví dụ, thẻ đạt Master ngày 31/1/2027 sẽ đến hạn ngày 28/2/2027.
-- Mở **Cài đặt → Lịch ôn tập** để chuyển sang **FSRS-6 thích ứng**. Trong chế độ này, quy tắc lên cấp vẫn là 5/5. Khi đạt yêu cầu, FSRS tính hạn mới theo mức Tốt và mục tiêu ghi nhớ đã đặt. Các mốc trong bảng chỉ để tham khảo. Đăng nhập cùng tài khoản để đồng bộ cấp độ, lịch hẹn, kết quả gần nhất của mỗi từ và lựa chọn lịch ôn.
+- Mở **Cài đặt → Lịch ôn tập** để chuyển sang **FSRS-6 thích ứng**. Quy tắc lên cấp của từng chế độ ôn vẫn giữ nguyên. FSRS tính thời điểm ôn tiếp theo dựa vào lịch sử và mục tiêu ghi nhớ. Khi ôn nhanh, giảm cấp tương ứng với mức Quên, tăng một cấp hoặc đúng ở LV7 tương ứng mức Tốt, tăng hai hoặc ba cấp tương ứng mức Dễ. Các mốc trong bảng chỉ để tham khảo. Đăng nhập cùng tài khoản để đồng bộ cấp độ, lịch hẹn, kết quả gần nhất của mỗi từ và lựa chọn lịch ôn.
 
 ## Kế hoạch thi IELTS
 
 Trên máy tính, xem cột bên phải trang chủ. Trên điện thoại, chạm vào thanh màu xanh dưới lời chào để mở lịch và mục tiêu.
 
-- **Chuỗi ngày học** tăng khi bạn hoàn thành đủ 5 phần của ít nhất một từ trong ngày và có trả lời ít nhất một phần. Ngày học tính theo giờ trên thiết bị. Xem flashcard hoặc bỏ qua toàn bộ không tăng chuỗi. Nếu hôm qua có học, bạn có đến hết hôm nay để giữ chuỗi. Khi nâng cấp từ v4.1, ứng dụng chỉ khôi phục được những ngày còn mốc ôn thực tế trên thẻ.
+- **Chuỗi ngày học** tính ngày bạn chấm một thẻ hoặc trả lời một câu khi ôn nhanh. Với bài ôn 5 phần, bạn cần hoàn thành ít nhất một từ và trả lời ít nhất một phần. Ngày học tính theo giờ trên thiết bị. Chỉ xem thẻ hoặc bỏ qua toàn bộ không tăng chuỗi. Nếu hôm qua có học, bạn có đến hết hôm nay để giữ chuỗi. Khi nâng cấp từ v4.1, ứng dụng chỉ khôi phục được những ngày còn mốc ôn thực tế trên thẻ.
 - **Chọn ngày thi IELTS** bằng cách bấm một ngày trên lịch hoặc nhập trong hộp kế hoạch. Bạn có thể đổi hoặc xóa ngày bất cứ lúc nào. Dùng hai mũi tên để đổi tháng và bấm tên tháng để trở về tháng hiện tại. Màu vàng cam đánh dấu ngày thi, dấu chấm đánh dấu ngày có học.
 - **Mục tiêu từ vựng** mặc định là 1.000 từ. Bấm biểu tượng bút để sửa rồi chọn **Lưu kế hoạch**. Vòng tiến độ tính theo số thẻ trong thư viện đã đạt từ LV1 trở lên, bao gồm các thẻ đã học trước khi đặt mục tiêu. Ôn lại thẻ cũ không làm tăng số từ. Khi đã có ngày thi, số từ mới cần học mỗi ngày bằng số còn thiếu chia cho số ngày từ hôm nay đến trước ngày thi, làm tròn lên.
 - **Đồng bộ** ngày học, ngày thi và mục tiêu khi đăng nhập cùng tài khoản. Lịch sử ngày học được gộp giữa các thiết bị. Ngày thi và mục tiêu được cập nhật riêng theo thời điểm chỉnh sửa gần nhất. Chế độ khách lưu trên trình duyệt đang dùng.
@@ -79,4 +97,4 @@ Dán mỗi từ hoặc cụm từ trên một dòng. Nhấn **Tạo thẻ**, **C
 - `supabase/functions/ielts-review/index.js` tạo định nghĩa, câu điền khuyết và ba phương án sai. Triển khai riêng bằng `supabase functions deploy ielts-review` trên dự án đã liên kết. Giữ xác thực JWT. Hàm chỉ gửi dữ liệu cần thiết của nhóm từ, không chuyển thông tin đăng nhập cho mô hình.
 - Nếu muốn bật OpenAI cho tài khoản của mình, lấy UID ở Supabase → Authentication → Users. Trong Edge Functions → Secrets, lưu `IELTS_AI_USER_ID` bằng UID đó và `OPENAI_API_KEY` bằng khóa API của bạn. Chỉ UID đã chỉ định sử dụng được chế độ này. Phí API có thể phát sinh. Có thể thay mô hình qua `IELTS_MODEL`. Cả hai hàm dùng chung cấu hình. Kiểm tra nhãn **AI · OpenAI** ở phần Điền từ. Chưa kiểm thử bằng khóa thật.
 - Từ, chủ đề hoặc từ khóa hình ảnh có thể được gửi tới các dịch vụ trong phần cài đặt học tập. Có thể tắt tra cứu, ảnh và phát âm tự động. Nội dung từ điển chọn lọc từ Wiktionary qua Free Dictionary API và dictionaryapi.dev, cùng MyMemory và Tatoeba. Liên kết ghi nguồn có trong thẻ. Ảnh phi hành gia của NASA thuộc phạm vi công cộng.
-- Chạy `node tests/check.cjs` với Node 22 trở lên. Kiểm tra chấm 5 phần, lịch sử theo từng từ, câu dự phòng, đáp án trắc nghiệm, quyền gọi hàm tạo đề, chuyển dữ liệu, thuật toán FSRS-6, lịch ôn 7 cấp, ngày cuối tháng, bộ lọc cấp độ, trùng lặp, nhập nhiều dòng, gợi ý chính tả, chặn từ sai, chế độ ngoại tuyến, bộ lọc ảnh và mô phỏng hai thiết bị, dịch vụ tra từ, kiểm tra quyền gọi AI. Tệp `tests/verify-rls.sql` là phép thử giao dịch hoàn tác trên dự án kiểm thử. Không cần tạo thêm tài khoản học để chạy kiểm thử mô phỏng.
+- Chạy `node tests/check.cjs` với Node 22 trở lên. Kiểm tra chấm 5 phần, giới hạn cộng và trừ cấp, ôn nhanh hai chiều giữa hai thiết bị mô phỏng, lịch sử theo từng từ, câu dự phòng, đáp án trắc nghiệm, quyền gọi hàm tạo đề, chuyển dữ liệu, thuật toán FSRS-6, lịch ôn 7 cấp, ngày cuối tháng, bộ lọc cấp độ, trùng lặp, nhập nhiều dòng, gợi ý chính tả, chặn từ sai, chế độ ngoại tuyến, bộ lọc ảnh và mô phỏng hai thiết bị, dịch vụ tra từ, kiểm tra quyền gọi AI. Tệp `tests/verify-rls.sql` là phép thử giao dịch hoàn tác trên dự án kiểm thử. Không cần tạo thêm tài khoản học để chạy kiểm thử mô phỏng.

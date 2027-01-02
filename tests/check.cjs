@@ -1,7 +1,7 @@
 /* Run with node tests/check.cjs from the project root. No keys required. */
 const assert=require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const dir=path.resolve(__dirname,'..');
-const js=['journey','levels','review-bank','exercises','review'].map(file=>fs.readFileSync(path.join(dir,'assets/'+file+'.js'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
+const js=['journey','levels','review-bank','exercises','review','fast'].map(file=>fs.readFileSync(path.join(dir,'assets/'+file+'.js'),'utf8')).join('\n')+'\n'+fs.readFileSync(path.join(dir,'index.html'),'utf8').split('<script>').at(-1).split('</script>')[0];
 const edge=fs.readFileSync(path.join(dir,'supabase/functions/ielts-card/index.js'),'utf8');
 const mem=()=>{const data=new Map();return {setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};};
 function box(){
@@ -209,6 +209,53 @@ async function main(){
   assert.equal(MemoryLevels.method(mergeStates({...state,...levelsMode},state)),'levels');
   assert.equal(MemoryLevels.method(mergeStates(initial(),state)),'fsrs');
  `);
+ const fastStorage=mem(),quick=device(fastStorage);
+ quick(`
+  const t=new Date(2027,0,31,12,0,0).getTime(),first=state.words[0],id=first.id;
+  const sample=n=>({...state,progress:{[id]:{...FSRS.choices(null,t-DAY,.9)[2],level:n,due:t-1}}});
+  assert.equal(FastReview.candidates(state,'cards').length,0);
+  assert.equal(FastReview.candidates(state,'write').length,0);
+  for(let n=1;n<=7;n++){
+    const data=sample(n),old=data.progress[id],item=Exercises.entry(first,data);
+    const type=n<4?'cards':'write';
+    assert.equal(FastReview.candidates(data,type,n,first.deck).length,1);
+    assert.equal(FastReview.candidates(data,type,n,'other-deck').length,0);
+    assert.equal(FastReview.candidates(data,type,n===1?2:1).length,0);
+    assert.equal(FastReview.candidates(data,n<4?'write':'cards').length,0);
+    assert.throws(()=>FastReview.grade(item,sample(n===1?2:1),1,t));
+    if(n<4) {
+      assert.throws(()=>FastReview.grade(item,data,1,t));
+      item.revealed=true;
+      for(let d=-2;d<=4;d++){
+        if(d< -1||d>3||d+n<1||d+n>4) {
+          assert.throws(()=>FastReview.grade(item,data,d,t));
+          continue;
+        }
+        const result=FastReview.grade(item,data,d,t),after=result.next.progress[id];
+        assert.equal(result.level,n+d);
+        assert.equal(after.level,n+d);
+        if(d===0)assert.equal(after,old);
+        else assert.equal(after.due,MemoryLevels.dueAt(t,n+d));
+        assert.equal(result.next.studyDays.length,1);
+      }
+    }else{
+      assert.throws(()=>FastReview.grade(item,data,'   ',t));
+      const miss=FastReview.grade(item,data,first.word+'x',t);
+      assert.equal(miss.correct,false);
+      assert.equal(miss.next.progress[id],old);
+      const hit=FastReview.grade(item,data,'  '+first.word.toUpperCase()+'  ',t);
+      assert.equal(hit.correct,true);
+      assert.equal(hit.next.progress[id].level,Math.min(7,n+1));
+      assert.equal(hit.next.progress[id].due,MemoryLevels.dueAt(t,Math.min(7,n+1)));
+      assert.equal(hit.next.examLog,data.examLog);
+      if(n===7)assert.equal(persist(hit.next),'');
+    }
+    assert.equal(data.progress[id].level,n);
+    assert.equal(data.progress[id].due,t-1);
+  }
+ `);
+ device(fastStorage)('assert.equal(state.progress[state.words[0].id].level,7);assert.equal(state.studyDays.length,1);');
+ console.log('OK quick review, flip required, level limits, unchanged wrong answers, Master renewal, filters, reload');
  const reloadedLevels=device(reviewStorage);
  reloadedLevels(`
   assert.equal(MemoryLevels.method(state),'fsrs');
@@ -301,6 +348,20 @@ async function main(){
  await A('syncCloud()');await B('syncCloud()');await A('syncCloud()');
  for(const run of [A,B])run('assert.equal(MemoryLevels.method(state),"fsrs");const finalId=state.words.find(w=>w.word==="galaxy").id;const finalCard=state.progress[finalId];assert.equal(state.examLog[finalId].attempt,2);assert.equal(state.examLog[finalId].score,5);assert.equal(finalCard.level,2);assert.equal(finalCard.due,MemoryLevels.dueAt(finalCard.lastReview,2));');
  console.log('OK level, exact review date and schedule setting merge across two simulated devices');
+ A(`
+   const speedCard={...Exercises.entry(syncWord,state),revealed:true};
+   const speedTime=state.progress[finalId].lastReview+1000;
+   const expected=FSRS.choices(finalCard,speedTime,options.retention/100)[3];
+   assert.equal(persist(FastReview.grade(speedCard,state,2,speedTime).next),'');
+   assert.equal(state.progress[finalId].due,expected.due);
+ `);
+ await A('syncCloud()');await B('syncCloud()');
+ B('assert.equal(state.progress[finalId].level,4);assert.equal(state.examLog[finalId].attempt,2);');
+ assert.equal(A('state.progress[finalId].due'),B('state.progress[finalId].due'));
+ B('persist(FastReview.grade(Exercises.entry(state.words.find(w=>w.id===finalId),state),state,"GALAXY",state.progress[finalId].lastReview+2000).next);');
+ await B('syncCloud()');await A('syncCloud()');
+ A('assert.equal(state.progress[finalId].level,5);assert.equal(state.examLog[finalId].score,5);');
+ console.log('OK two-way quick review sync, FSRS and existing five-part scores');
  await edgeTest();
  await reviewTest();
 }

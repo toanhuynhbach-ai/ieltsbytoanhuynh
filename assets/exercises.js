@@ -225,5 +225,5 @@ const Exercises=(()=>{
     }
     return Object.keys(examLog).length?{examLog}:{};
   }
-  return {stages,norm,localAI,installAI,shuffle,mask,distinct,alternatives,clue,localSense,entry,accept,fallback,enrich,grade,mergeLog};
+  return {stages,norm,localAI,installAI,shuffle,mask,distinct,alternatives,clue,localSense,entry,accept,fallback,dictionary,enrich,grade,mergeLog};
 })();
